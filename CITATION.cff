@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+type: software
+message: "Please cite the paper and the version of the accompanying software you used."
+title: "Two-Point Concentration of the Independence Number of Random Regular Graphs"
+version: "1.0.0"
+date-released: "2026-12-30"
+repository-code: "https://github.com/jameskurz-personal/independence-number-random-regular-graphs"
+license: "MIT"
+authors:
+  - family-names: Kurz
+    given-names: James
+    affiliation: Independent Researcher
+    email: james.kurz@gmail.com
+    orcid: "https://orcid.org/0009-0005-1784-7675"
+abstract: >-
+  Proves two-point concentration, Poisson critical-window limits, the
+  regularity centre shift, and a local Gumbel degree threshold for the
+  independence number of uniform random d-regular graphs across
+  n^(3/7+eps) <= d <= (1-eta)n, treats 1 <= n - 1 - d = o(n) via complement
+  cliques, and links with sparse and intermediate estimates to cover every
+  growing d <= n - 2 with nd even. Includes a companion Lean 4.37.0 core
+  formalization (AlphaGnd, 85 audited theorems, standard axioms only) and
+  three zero-dependency Python verification suites.
+keywords:
+  - random-regular-graphs
+  - independence-number
+  - probability-theory
+  - concentration
+  - poisson-limit
+  - lean4
+  - formal-verification
+preferred-citation:
+  type: article
+  title: "Two-Point Concentration of the Independence Number of Random Regular Graphs"
+  version: "1.0.0"
+  authors:
+    - family-names: Kurz
+      given-names: James
+      affiliation: Independent Researcher
+      email: james.kurz@gmail.com
+      orcid: "https://orcid.org/0009-0005-1784-7675"
+  year: 2026

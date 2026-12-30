@@ -1,0 +1,245 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "AlphaGnd: Core Algebraic, Moment, Crossing-Law, and Duality Library for Independence Numbers of Random Regular Graphs"
+  description: >-
+    Companion Lean 4.37.0 + Mathlib library (`AlphaGnd`) verifying 85 audited theorems
+    (123 proved theorems/lemmas and 45 definitions/structures across 5 `module`-headed
+    files totaling 2,858 lines: AlphaGnd.lean, Audit.lean,
+    AlphaGnd/FirstMomentAndShift.lean, AlphaGnd/TruncationAndSecondMoment.lean, and
+    AlphaGnd/PoissonGumbelAndUltraDense.lean).
+    Zero errors, zero warnings, zero sorry, zero admit, zero native_decide, and zero
+    custom axioms; every audited declaration depends strictly on
+    [propext, Classical.choice, Quot.sound].
+    Scope: this library formally checks the deterministic, algebraic, finite-probability,
+    truncation-repair, induced-matching sandwich, Poisson/Gumbel crossing-law,
+    complement-duality, and ultra-dense convexity core supporting the manuscript.
+    It does not formalize the paper-only asymptotic random-graph concentration and
+    switching estimates (Liebenau-Wormald degree-sequence enumeration, asymptotic
+    switching and codegree concentration bounds, Bernoulli rejection-sampling coupling,
+    asymptotic Poisson factorial-moment convergence, or cited sparse/intermediate
+    configuration-model estimates), which are proved on paper in ../paper/paper.pdf.
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.CO
+    - math.PR
+  msc2020:
+    - 05C69
+    - 05C80
+    - 60C05
+    - 60F05
+
+sources:
+  - title: "Two-Point Concentration of the Independence Number of Random Regular Graphs"
+    authors:
+      - James Kurz
+    id: "independence-number-random-regular-graphs-v1"
+    type: paper
+    location: "https://github.com/jameskurz-personal/independence-number-random-regular-graphs"
+    relationship: partial_formalization
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675, Independent Researcher).
+      This Lean 4.37.0 package formalizes 85 audited theorems (123 proved theorems/lemmas,
+      2,858 lines across 5 module-headed files) covering first-moment configuration-count
+      ratios, second-order absence polynomial algebra, regularity centre displacement,
+      balanced coupling window and seam coverage, two-line truncation repair, finite-space
+      Paley-Zygmund and two-point concentration, the deterministic induced-matching
+      sandwich, Poisson/Gumbel crossing-threshold laws, complement-graph duality, and
+      ultra-dense Theorem U convexity bounds, using strictly [propext, Classical.choice,
+      Quot.sound]. Asymptotic switching and enumeration estimates in the manuscript remain
+      paper-only outside this Lean formalization.
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - large-language-models
+      tool_setup: >-
+        Human-directed mathematical formulation, Python finite verification, and
+        Lean 4.37.0 formalization orchestrated by James Kurz with Lean 4.37.0
+        kernel verification.
+  notes: >-
+    Developed by James Kurz with substantial AI assistance. Every theorem in lean/
+    is checked by the Lean 4.37.0 kernel using only standard axioms; the author has
+    not checked every line of every written asymptotic proof in the manuscript by
+    hand, and the manuscript has not yet undergone external human peer review.
+
+status:
+  scope: >-
+    Partial formalization covering the deterministic, algebraic, finite-probability,
+    truncation-repair, crossing-law, and complement-duality core (5 module-headed files,
+    2,858 lines, 123 proved theorems/lemmas, 85 audited theorems in Audit.lean).
+    Asymptotic switching and enumeration proofs remain paper-only.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+
+statements:
+  - name: "AlphaGnd.first_moment_matching_term_factorization"
+    file: "AlphaGnd/FirstMomentAndShift.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Section 5"
+    status: proved
+    note: "Exact first-moment induced-matching term factorization extracting D_k^r / r!."
+  - name: "AlphaGnd.phi_exponent_assembly"
+    file: "AlphaGnd/FirstMomentAndShift.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Section 5 / eq. (1.2)"
+    status: proved
+    note: "Exact assembly of matching sum and exterior coverage into Phi(k) = F_0 - U - n q^k - D_k."
+  - name: "AlphaGnd.JPoly_order_average_identity"
+    file: "AlphaGnd/FirstMomentAndShift.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Proposition 3.3"
+    status: proved
+    note: "Exact edge-order averaging identity for the second-order absence polynomial J(F)."
+  - name: "AlphaGnd.log_R0_poly_eq"
+    file: "AlphaGnd/FirstMomentAndShift.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Section 3.3"
+    status: proved
+    note: "Exact two-clique disjoint overlap polynomial for ln R_0."
+  - name: "AlphaGnd.log_R1_poly_eq"
+    file: "AlphaGnd/FirstMomentAndShift.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Section 3.3"
+    status: proved
+    note: "Exact two-clique single-vertex overlap polynomial for ln R_1."
+  - name: "AlphaGnd.reg_shift_leading_formula"
+    file: "AlphaGnd/FirstMomentAndShift.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Theorem 2(a)"
+    status: proved
+    note: "Exact leading regularity centre displacement -4 p L_d^2 / (q n a^3)."
+  - name: "AlphaGnd.reg_shift_downward_bounds"
+    file: "AlphaGnd/FirstMomentAndShift.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Theorem 2(a) / Section 7.1"
+    status: proved
+    note: "Quantitative downward-shift bounds z_* - z_bin in [-Delta_hi/M_lo, -Delta_lo/M_hi]."
+  - name: "AlphaGnd.reg_degree_shift_product"
+    file: "AlphaGnd/FirstMomentAndShift.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Theorem 2(c) / Section 7.2"
+    status: proved
+    note: "Exact degree-shift product identity U(k) w_d = ((n - 1) / n) p (k - 2)."
+  - name: "AlphaGnd.coupling_window_nonempty_iff"
+    file: "AlphaGnd/FirstMomentAndShift.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Section 4.3"
+    status: proved
+    note: "Exact threshold characterization: balanced coupling window nonempty iff gamma > 3/7."
+  - name: "AlphaGnd.all_growing_degree_discrete_partition"
+    file: "AlphaGnd/FirstMomentAndShift.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Theorem 4 / Section 9.2"
+    status: proved
+    note: "Complete five-regime discrete degree partition covering all 1 <= d <= n - 2."
+  - name: "AlphaGnd.strict_sub_unrestricted_eq"
+    file: "AlphaGnd/TruncationAndSecondMoment.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Proposition 9.1"
+    status: proved
+    note: "Exact omitted-pair difference F_str(k, r) - F_unr(k, r) = 4 C(r, 2)."
+  - name: "AlphaGnd.rCutoff_hump_free"
+    file: "AlphaGnd/TruncationAndSecondMoment.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Proposition 9.1"
+    status: proved
+    note: "Truncation at r <= floor(k / L_n^3) keeps r/k <= 1/8 and humpPoly(r/k) <= 0."
+  - name: "AlphaGnd.repaired_threshold_spec"
+    file: "AlphaGnd/TruncationAndSecondMoment.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Proposition 9.1"
+    status: proved
+    note: "Well-posedness of the truncation-repaired intermediate threshold k*."
+  - name: "AlphaGnd.range3_overlap_algebraic_factorization"
+    file: "AlphaGnd/TruncationAndSecondMoment.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Proposition 6.1 / eq. (6.3)"
+    status: proved
+    note: "Exact Range-3 unequal-matching overlap-ratio algebraic factorization."
+  - name: "AlphaGnd.FinProb.paley_zygmund"
+    file: "AlphaGnd/TruncationAndSecondMoment.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Section 6"
+    status: proved
+    note: "Paley-Zygmund inequality on finite probability spaces."
+  - name: "AlphaGnd.exists_isIndepSet_of_inducedMatchingConfig"
+    file: "AlphaGnd/TruncationAndSecondMoment.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Lemma 5.1(i)"
+    status: proved
+    note: "Every induced-matching configuration of order k contains an independent set of size k."
+  - name: "AlphaGnd.exists_relaxed_config_of_alpha_eq"
+    file: "AlphaGnd/TruncationAndSecondMoment.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Lemma 5.1(ii)"
+    status: proved
+    note: "Every finite simple graph with alpha(G) = k admits a relaxed induced-matching configuration."
+  - name: "AlphaGnd.two_point_concentration_master"
+    file: "AlphaGnd/TruncationAndSecondMoment.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Theorem 1(a)"
+    status: proved
+    note: "Master finite-probability two-point concentration bound combining Markov and Paley-Zygmund."
+  - name: "AlphaGnd.gumbelCDF_lipschitz"
+    file: "AlphaGnd/PoissonGumbelAndUltraDense.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Theorem 2(c)"
+    status: proved
+    note: "Exact global e^{-1}-Lipschitz bound for the Gumbel distribution exp(-exp(-t))."
+  - name: "AlphaGnd.poisson_window_prob_transfer"
+    file: "AlphaGnd/PoissonGumbelAndUltraDense.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Theorem 1(b) / Section 6.2"
+    status: proved
+    note: "Finite-probability critical-window transfer from P(M_k^* = 0) approx e^{-lambda} to alpha in {k-1, k}."
+  - name: "AlphaGnd.alpha_eq_omega_compl"
+    file: "AlphaGnd/PoissonGumbelAndUltraDense.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Section 8 / Theorem 3"
+    status: proved
+    note: "Exact simple-graph complement duality alpha(G) = omega(G^c)."
+  - name: "AlphaGnd.dbar_one_omega_and_alpha_eq_two"
+    file: "AlphaGnd/PoissonGumbelAndUltraDense.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Theorem 3(a)"
+    status: proved
+    note: "Deterministic boundary case dbar = 1 implies omega(G^c) = 2 and alpha(G) = 2."
+  - name: "AlphaGnd.ultradense_ineq_U1"
+    file: "AlphaGnd/PoissonGumbelAndUltraDense.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Theorem 3(b) / eq. (8.1)"
+    status: proved
+    note: "Exact ultra-dense Inequality (U1): ln mu_i >= (i/s) ln mu_s + b i (s - i) / 2."
+  - name: "AlphaGnd.ultradense_upper_drop"
+    file: "AlphaGnd/PoissonGumbelAndUltraDense.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Theorem 3(b)"
+    status: proved
+    note: "Exact ultra-dense upper drop ln mu_{u+1} <= 2 sqrt(b) - (3/2) b."
+  - name: "AlphaGnd.ultradense_poisson_b_exponent"
+    file: "AlphaGnd/PoissonGumbelAndUltraDense.lean"
+    source_id: "independence-number-random-regular-graphs-v1"
+    source_label: "Theorem 3(c)"
+    status: proved
+    note: "Exact ultra-dense Poisson overlap-partition convexity bound for k >= 4."
+
+review:
+  status: self-assessed
+  notes: >-
+    Mechanically checked by the Lean 4.37.0 kernel (`lake build` + `lake env lean Audit.lean`)
+    with 0 errors, 0 warnings, and strictly standard axioms [propext, Classical.choice,
+    Quot.sound] across all 85 audited theorems. Not externally peer-reviewed.

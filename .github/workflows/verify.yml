@@ -1,0 +1,80 @@
+# Runs the same verification pipeline that a reader runs locally.
+#
+#   python  All 3 zero-dependency Python suites, YAML checks, and Lean static hygiene
+#   latex   Clean Tectonic build of paper/paper.tex (zero warnings, zero overfulls)
+#   lean    Lean 4.37.0 + Mathlib build of AlphaGnd and Audit.lean axiom check
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Zero-dependency Python verification suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run all 3 deterministic Python suites, YAML checks, and Lean static hygiene
+        shell: bash
+        run: ./verify_all.sh --python-only
+
+  latex:
+    name: LaTeX manuscript build (Tectonic)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tectonic
+        uses: wtfjoke/setup-tectonic@v3
+      - name: Compile paper/paper.tex in temporary directory (0 warnings)
+        shell: bash
+        run: |
+          set -euo pipefail
+          TMP="$(mktemp -d)"
+          cp paper/paper.tex "$TMP/paper.tex"
+          cd "$TMP"
+          tectonic -X compile paper.tex --keep-logs
+          test -s paper.pdf
+          if grep -iE "warning|overfull|underfull|undefined|error" paper.log | grep -v "infwarerr"; then
+            echo "LaTeX warnings or bad boxes detected" >&2
+            exit 1
+          fi
+
+  lean:
+    name: Lean 4.37.0 core formalization (AlphaGnd)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        shell: bash
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build and audit AlphaGnd (Lean 4.37.0)
+        working-directory: lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake exe cache get || true
+          lake build
+          lake env lean Audit.lean > audit.out
+          if grep -E "sorryAx|ofReduceBool|Lean\.trustCompiler" audit.out; then
+            echo "Non-standard axiom detected in Audit.lean" >&2
+            exit 1
+          fi
+          rm -f audit.out

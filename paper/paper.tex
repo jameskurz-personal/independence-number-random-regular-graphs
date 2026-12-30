@@ -1,0 +1,1035 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\arabic{maintheorem}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Exp}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Pois}{\mathrm{Poisson}}
+\newcommand{\bfone}{\mathbf{1}}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\dbar}{\bar{d}}
+\newcommand{\Ld}{L_d}
+\newcommand{\Ln}{L_n}
+\newcommand{\Mstr}{M^{\mathrm{str}}}
+\newcommand{\Mrel}{M^{\mathrm{rel}}}
+\newcommand{\Mall}{M^{\mathrm{all}}}
+\newcommand{\XBH}{X^{\mathrm{BH}}}
+\newcommand{\YBH}{Y^{\mathrm{BH}}}
+\newcommand{\Nfrz}{N^{\mathrm{frz}}}
+\newcommand{\Nclq}{N^{\mathrm{clq}}}
+\newcommand{\Niso}{N^{\mathrm{iso}}}
+
+\title{\Large\bfseries Two-Point Concentration of the Independence Number\\ of Random Regular Graphs}
+
+\author{James Kurz\thanks{Independent Researcher. Email: \texttt{james.kurz@gmail.com}. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Companion Lean~4.37.0 core formalization: \texttt{lean/} (\texttt{AlphaGnd}). Zero-dependency Python suites: \texttt{verify/} and \texttt{verify\_all.sh}.}}
+
+\date{December 2026}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\allowdisplaybreaks
+\emergencystretch=2em
+\raggedbottom
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For fixed $\varepsilon, \eta > 0$ and $n^{3/7 + \varepsilon} \le d \le (1 - \eta)n$ with $nd$ even, the independence number of a uniform simple $d$-regular graph lies on two explicit consecutive integers with probability tending to one. In the critical window, a Poisson limit of mean $\lambda$ for the relevant configurations gives limiting probabilities $e^{-\lambda}$ and $1 - e^{-\lambda}$ for the lower and upper values. We also determine the leading centre displacement $-4p(\ln d)^2/(q n a^3)$ relative to $G(n, d/n)$ and a local Gumbel degree threshold in this range, and we treat $1 \le n - 1 - d = o(n)$ by counting cliques in the complement.
+
+Together with the sparse and intermediate estimates (including a two-line truncation repair in the intermediate overlap strip), this gives two-point concentration for every sequence $d(n) \to \infty$ with $d \le n - 2$ and $nd$ even.
+\end{abstract}
+
+\tableofcontents
+
+% =====================================================================
+\section{Introduction, Unified Notation, and Main Results}
+\label{sec:intro}
+% =====================================================================
+
+Let $G_{n,d}$ denote a uniformly chosen simple $d$-regular graph on vertex set $[n] := \{1, \dots, n\}$ for integers $n \ge 3$ and $1 \le d \le n - 2$ with $nd$ even, and let $\alpha(G_{n,d})$ be its independence number. Determining the precise location, concentration width, and critical-window distribution of $\alpha(G_{n,d})$ across the full spectrum of degrees $d = d(n)$ is a central problem in probabilistic combinatorics.
+
+At bounded degree $d \ge 3$, Frieze and \L{}uczak~\cite{FriezeLuczak1992} established the leading asymptotics $\alpha(G_{n,d}) = (2 + o_d(1))\frac{n}{d}\ln d$, Bayati, Gamarnik, and Tetali~\cite{BayatiGamarnikTetali2013} proved existence of the limiting independence ratio $\lim_{n\to\infty}\alpha(G_{n,d})/n$ for every fixed $d \ge 3$ via the combinatorial interpolation method, and Ding, Sly, and Sun~\cite{DingSlySun2016} determined the exact limiting constant and bounded-window concentration for all sufficiently large fixed $d \ge d_0$ using the 1-RSB frozen-configuration model. For growing degrees, Cooper, Frieze, Reed, and Riordan~\cite{CooperFriezeReedRiordan2002} extended the first-order formula to sparse growing degrees, while Krivelevich, Sudakov, Vu, and Wormald~\cite{KrivelevichSudakovVuWormald2001} established first-order asymptotics and structural properties in the high-degree regime $d \gg \sqrt{n}$.
+
+In Erd\H{o}s--R\'enyi random graphs, Bohman and Hofstad~\cite{BohmanHofstad2022,BohmanHofstad2024} proved two-point concentration of $\alpha(G(n,p))$ for $p \ge n^{-2/3+\varepsilon}$ and of $\alpha(G(n,m))$ for $m \ge n^{5/4+\varepsilon}$ using extended independent sets $(T, P, M)$ that absorb vertices with a single neighbour in $T$ into a matching. Sharp concentration cannot be transferred to $G_{n,d}$ through binomial sandwiching couplings (Gao, Isaev, and McKay~\cite{GaoIsaevMcKay2020,GaoIsaevMcKay2022}): those couplings require relative density slack $\delta_{\mathrm{sand}} \gtrsim \sqrt{\ln n / d}$, which shifts $\alpha$ by $\gtrsim \frac{n \ln d}{d}\sqrt{\frac{\ln n}{d}}$ and blurs two-point concentration throughout $d \le n^{2/3}$ (and even at higher degrees fails to capture the exact regularity centre shift or Poisson critical window). Conversely, hard degree regularity removes the degree-variance fluctuations that destroy two-point concentration in $G(n,p)$ below $p = n^{-2/3}$ and in $G(n,m)$ below $m = n^{5/4}\ln n$~\cite{Kurz2026WallBreaker}.
+
+Three recent companion works by the author address the sparse and intermediate growing-degree regimes using configuration-model methods and sparse degree-sequence enumeration (McKay--Wormald~\cite{McKayWormald1991} and Greenhill--McKay--Wang~\cite{GreenhillMcKayWang2006}):
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item \emph{Sparse growing degrees ($d \to \infty$, $d \le n^{1/4}$):} explicit two-point concentration via frozen configurations and whole-table hypergeometric comparison~\cite{Kurz2026Sparse}.
+\item \emph{Lower polynomial degrees ($n^{1/5+\varepsilon} \le d \le n^{1/3-\varepsilon}$):} uniform two-point concentration across admissible degree sequences, including $G_{n,d}$~\cite[Theorem~1]{Kurz2026WallBreaker}.
+\item \emph{Intermediate polynomial degrees ($n^{1/4+\varepsilon} \le d \le n^{1/2-\varepsilon}$):} two-point concentration via Bohman--Hofstad uncovered-set configurations~\cite{Kurz2026Intermediate}. As detailed in Section~\ref{sec:seam}, the printed definition of the first-moment threshold in~\cite{Kurz2026Intermediate} left the matching size $r$ unrestricted, creating a spurious hump near $r \approx 0.45 k$; restricting $k$ to the threshold window and truncating at $r \le r_C(k) = \lfloor k/\Ln^3\rfloor$ repairs the definition while leaving the rest of the proof intact.
+\end{enumerate}
+
+The main technical contribution of the present paper is to cross the $d \asymp \sqrt{n}$ square-root seam, resolve the entire dense regime $n^{3/7+\varepsilon} \le d \le (1-\eta)n$ together with its exact Poisson critical window, regularity shift, and local Gumbel degree threshold, and give a completely self-contained resolution of the ultra-dense regime $1 \le \dbar := n - 1 - d = o(n)$ up to the trivial boundary $d = n-2$.
+
+The algebraic, finite-probability, truncation-repair, crossing-law, and complement-duality core supporting these results is machine-checked in a companion Lean~4.37.0 formalization (\texttt{lean/}, \texttt{AlphaGnd}; Section~\ref{sec:verif}) alongside three zero-dependency Python~3 verification suites (\texttt{verify/}); the asymptotic switching and degree-sequence enumeration estimates rest on the mathematical proofs in this paper.
+
+\subsection{Why the raw second moment fails at the square-root seam}
+\label{sec:obstruction}
+
+Let
+\begin{equation}\label{eq:dense-params}
+  p := \frac{d}{n-1},\qquad
+  q := 1 - p,\qquad
+  a := -\ln q,\qquad
+  t := \frac{p}{q},\qquad
+  \Ld := \ln d,\qquad
+  K := \binom{k}{2}.
+\end{equation}
+All logarithms are natural. Throughout $n^{3/7+\varepsilon} \le d \le (1-\eta)n$, asymptotic constants may depend on $\varepsilon, \eta$ and on fixed support-size bounds; in particular $p \asymp a$, $p k \asymp \Ld$, and $k/n \asymp \Ld / d$ near the independence scale $k \sim 2\Ld / a$.
+
+For two specified $k$-sets intersecting in $i$ vertices, let $R_i$ denote the ratio of their joint independence probability in $G_{n,d}$ to the square of the single independence probability. Section~\ref{sec:exchange} proves that at low overlaps $i \in \{0, 1\}$, $\ln R_0 = 2t K^2 / n^2 + O(pk^3/(nd))$ and $\ln R_1 = -t(k-1)^2/n + 2t K^2/n^2 + O(pk^3/(nd))$ both vanish ($O(n\Ld^4/d^3 + \Ld^2/d) = o(1)$). Thus low overlaps pass without obstruction.
+
+The real obstruction to the unmodified second moment of the raw independent-set count $X_k$ at $d \asymp \sqrt{n}$ comes from \emph{near copies} ($i = k - 1$): pairs differing by a single vertex exchange add $k - 1$ forbidden edges and $O(k^2)$ new wedges, contributing
+\[
+  (1 + o(1))\frac{k(n-k)q^{k-1}}{\Exp[X_k]}
+\]
+to $\Exp[X_k^2]/(\Exp[X_k])^2$. Near the first-moment root $\Exp[X_k] \asymp 1$, the numerator $k(n-k)q^{k-1}$ has order $n^2 \Ld^3 / d^3$, which diverges throughout $d \ll n^{2/3} \Ld$. Worse still, at $d \asymp \sqrt{n}$, the raw first-moment root $z_{\mathrm{raw}}$ actually sits strictly \emph{above} $\alpha(G_{n,d})$: as shown in Section~\ref{sec:reps}, at $k = \lfloor z_{\mathrm{raw}}\rfloor - 1$ we have $\Exp[X_k] \ge d^{1-o(1)} \to \infty$, yet $\Prob(X_k > 0) = o(1)$ because typical independent sets cluster into huge families of near copies. Counting \emph{exact induced matchings plus isolated vertices} with an explicit exterior coverage condition removes both the near-copy blowup and the threshold overshoot simultaneously.
+
+\subsection{Unified notation across all four regimes}
+\label{sec:notation}
+
+To prevent notational collisions across the four degree regimes, we fix distinct symbols for logarithms, threshold cutoffs, and configuration counts in Table~\ref{tab:notation}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Regime & Degree range & Log & Cutoff & Configuration counts \\
+\midrule
+Sparse~\cite{Kurz2026Sparse} & $d \to \infty$, $d \le n^{1/4}$ & $\Ld = \ln d$ & $\Ld^{1/8}$ (or $\Ld$) & $\Nfrz_{k,r}$ (frozen cores) \\
+Lower poly.~\cite{Kurz2026WallBreaker} & $n^{1/5+\varepsilon} \le d \le n^{1/3-\varepsilon}$ & $\Ln = \ln n$ & $\Ln^{1/8}$ & $\XBH_{k,r}, \YBH_{k,r}$ ($r \le \lfloor k/\Ln^3\rfloor$) \\
+Intermediate~\cite{Kurz2026Intermediate} & $n^{1/4+\varepsilon} \le d \le n^{1/2-\varepsilon}$ & $\Ln = \ln n$ & $\Ln^{1/8}$ & $\XBH_{k,r}, \YBH_{k,r}$ ($r \le \lfloor k/\Ln^3\rfloor$) \\
+Dense (Thm.~\ref{thm:dense}) & $n^{3/7+\varepsilon} \le d \le (1-\eta)n$ & $\Ld = \ln d$ & $\Ld^{1/8}$ & $\Mstr_{k,r}, \Mrel_{k,r}, M_k^*, Z_k$ \\
+Ultra-dense (Thm.~\ref{thm:ultradense}) & $1 \le \dbar = o(n)$ & $b = \ln\frac{n-1}{\dbar}$ & $e^{\sqrt{b}}$ & $\Nclq_s, \Niso_k$ (in $\overline{G}_{n,d}$) \\
+\bottomrule
+\end{tabular}
+\caption{Unified notation separating log scales, cutoffs, and configuration counts across all regimes. Note that on any polynomial overlap $n^{c_1} \le d \le n^{c_2}$, $\Ld \asymp \Ln$, and any diverging cutoff $\omega \to \infty$ with $\ln \omega = o(\Ld)$ produces a consecutive pair containing $\alpha(G_{n,d})$ whp.}
+\label{tab:notation}
+\end{table}
+
+\subsection{Statements of the main theorems}
+\label{sec:statements}
+
+In the dense regime, define for real $z \in (1, n)$ (using the Gamma interpolation $\binom{n}{z} = \Gamma(n+1)/(\Gamma(z+1)\Gamma(n-z+1))$):
+\begin{equation}\label{eq:Phi-def}
+\begin{aligned}
+  F_0(z) &:= \ln\binom{n}{z} - a\binom{z}{2}, &
+  U(z) &:= \frac{t\,z(z-1)(z-2)}{2n},\\
+  D_z &:= \tfrac{1}{2} n z p q^{z-1}, &
+  \Phi(z) &:= F_0(z) - U(z) - n q^z - D_z.
+\end{aligned}
+\end{equation}
+Let $z_0$ be the unique large positive root of $F_0(z_0) = 0$ (so $z_0 \sim 2\Ld/a$), and let $z_*$ be the unique root of $\Phi(z_*) = 0$ in the window $|z - z_0| \le C(1 + n\Ld^2/d^2)$ (Section~\ref{sec:reps}). Define the strict induced-matching count $\Mstr_{k,r}$ and trimmed sum $M_k^* := \sum_{r=0}^R \Mstr_{k,r}$ with $R := \lceil(1 + n/d^2)\Ld^6\rceil$ for $d \le n^{0.55}$ and $R := 0$ for $d > n^{0.55}$ (Section~\ref{sec:reps}).
+
+\begin{maintheorem}[Dense two-point concentration and Poisson critical window]\label{thm:dense}
+Fix constants $\varepsilon \in (0, 1/14)$ and $\eta \in (0, 1/2)$. Uniformly over integer sequences $d = d(n)$ with $nd$ even and
+\[
+  n^{3/7 + \varepsilon} \;\le\; d \;\le\; (1 - \eta) n,
+\]
+let $u = u(n, d)$ be the least integer in the threshold window $|j - z_0| \le C(1 + n\Ld^2/d^2)$ satisfying $e^{\Phi(j)} \le \Ld^{1/8}$ (equivalently $\Phi(j) \le \tfrac{1}{8}\ln\Ld$). Then:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item \textup{(Two-point concentration.)} $\Prob\bigl(\alpha(G_{n,d}) \in \{u - 1,\, u\}\bigr) \to 1$ as $n \to \infty$. More sharply, if $\Ld\,\operatorname{dist}(z_*, \mathbb{Z}) \to \infty$, then $\Prob\bigl(\alpha(G_{n,d}) = \lfloor z_*\rfloor\bigr) \to 1$.
+\item \textup{(Poisson critical window.)} Whenever $k = k(n)$ is an integer sequence in the window with $e^{\Phi(k)} \to \lambda \in (0, \infty)$,
+\[
+  M_k^* \;\xrightarrow{\,d\,}\; \Pois(\lambda),\qquad
+  \Prob\bigl(\alpha(G_{n,d}) = k\bigr) \;\longrightarrow\; 1 - e^{-\lambda},\qquad
+  \Prob\bigl(\alpha(G_{n,d}) = k - 1\bigr) \;\longrightarrow\; e^{-\lambda}.
+\]
+\end{enumerate}
+The same proof applies for any cutoff $\omega(n,d) \to \infty$ with $\ln\omega = o(\Ld)$ in place of $\Ld^{1/8}$.
+\end{maintheorem}
+
+Next, let $p_0 := d/n$ and let $\Phi_{\mathrm{bin}}(z)$ denote~\eqref{eq:Phi-def} with $p$ replaced by $p_0$ and $U$ deleted, with real zero $z_{\mathrm{bin}}$ near $z_0$. Let $\Mall_k := \sum_{r=0}^k \Mstr_{k,r}$ be the full strict count.
+
+\begin{maintheorem}[Regularity centre shift and sharp Gumbel degree threshold]\label{thm:shift}
+Under the hypotheses of Theorem~\ref{thm:dense}:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item \textup{(Exact regularity shift.)} Uniformly in the threshold window, $\Phi(z) - \Phi_{\mathrm{bin}}(z) = -U(z)(1 + o(1))$, and the real centres satisfy
+\begin{equation}\label{eq:reg-shift-main}
+  z_* - z_{\mathrm{bin}} \;\sim\; -\frac{t z_0^3}{2 n \Ld} \;\sim\; -\frac{4 p \Ld^2}{q n a^3}.
+\end{equation}
+In particular, $z_* - z_{\mathrm{bin}} \sim -4 n \Ld^2 / d^2$ for $d = o(n)$ (so $z_* - z_{\mathrm{bin}} \sim -\Ln^2$ at $d = \sqrt{n}$, transitions through $\Theta(1)$ at $d \asymp \sqrt{n}\Ld$, and tends to $0$ above that scale), and $z_* - z_{\mathrm{bin}} \sim -4 c \Ln^2 / [(1-c) n (-\ln(1-c))^3]$ for $d \sim c n$ ($0 < c < 1$).
+\item \textup{(Small-shift mean precision.)} Even when $U(k) \to 0$, for every integer $k$ in the threshold window,
+\[
+  \ln \Exp_{\mathrm{reg}}[\Mall_k] \;=\; \Phi(k) + o\bigl(\min(1, U(k))\bigr),
+  \qquad
+  \ln \Exp_{\mathrm{bin}}[\Mall_k] \;=\; \Phi_{\mathrm{bin}}(k) + o\bigl(\min(1, U(k))\bigr).
+\]
+\item \textup{(Sharp local Gumbel degree threshold.)} For an integer target $k$ and real $d_c$ in range satisfying $\Phi(k; d_c) = 0$ in the threshold window, set
+\[
+  w_d \;:=\; \frac{(n - 1)\bigl(1 - d_c/(n - 1)\bigr)}{\binom{k}{2}}.
+\]
+Along any sequence of admissible integer degrees $d$ ($nd$ even) with $(d - d_c)/w_d \to \xi \in \mathbb{R}$,
+\[
+  \Prob\bigl(\alpha(G_{n,d}) \ge k\bigr) \;\longrightarrow\; 1 - \exp(-e^{-\xi}),
+\]
+and at distances $\gg w_d$ below (respectively above) $d_c$ within the local window, $\Prob(\alpha(G_{n,d}) \ge k) \to 1$ (respectively $0$). Relative to the real binomial degree crossing at fixed $k$, the regular crossing is lower by $(1 + o(1))p k$ in degree units.
+\end{enumerate}
+\end{maintheorem}
+
+In the ultra-dense regime, complementation turns independent sets into cliques. Write
+\[
+  \dbar := n - 1 - d, \qquad
+  P := \frac{\dbar}{n - 1}, \qquad
+  b := \ln\frac{1}{P}, \qquad
+  \mu_s := \binom{n}{s} P^{\binom{s}{2}}.
+\]
+Notice that $n\dbar$ is even if and only if $nd$ is even, and $\alpha(G_{n,d})$ has the exact distribution of the clique number $\omega(G_{n,\dbar})$.
+
+\begin{maintheorem}[Ultra-dense closure: Theorem U]\label{thm:ultradense}
+Let $d = d(n)$ satisfy $1 \le \dbar = n - 1 - d = o(n)$ with $n\dbar$ even.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item If $\dbar \le n^{1/4}$, then $\Prob(\alpha(G_{n,d}) \in \{2, 3\}) \to 1$ and $\Prob(\alpha(G_{n,d}) = 2) = \exp(-(\dbar - 1)^3/6) + o(1)$. In particular, $\alpha(G_{n,d}) = 2$ deterministically when $\dbar = 1$, fluctuates between $2$ and $3$ for fixed $\dbar \ge 2$, and equals $3$ whp whenever $1 \ll \dbar \le n^{1/4}$.
+\item If $\dbar \ge n^{1/4}$, let $u := \min\{s \ge 2 : \ln \mu_s \le \sqrt{b}\}$. Then $\Prob(\alpha(G_{n,d}) \in \{u - 1,\, u\}) \to 1$. (Any diverging cutoff $\omega_b \to \infty$ with $\omega_b = o(b)$, such as $\tfrac{1}{8}\ln b$, works identically.)
+\item If $k = k(n) \ge 4$ and $\mu_k \to \lambda \in (0, \infty)$, then the number $\Nclq_k$ of independent $k$-sets in $G_{n,d}$ (equivalently $k$-cliques in $\overline{G}_{n,d}$) converges in distribution to $\Pois(\lambda)$, with $\Prob(\alpha(G_{n,d}) = k) \to 1 - e^{-\lambda}$ and $\Prob(\alpha(G_{n,d}) = k - 1) \to e^{-\lambda}$.
+\end{enumerate}
+\end{maintheorem}
+
+Combining Theorems~\ref{thm:dense} and~\ref{thm:ultradense} with the sparse and lower-polynomial companion theorems~\cite{Kurz2026Sparse,Kurz2026WallBreaker} and the truncation-repaired intermediate companion~\cite{Kurz2026Intermediate} (Section~\ref{sec:seam}) yields the unified all-growing-degree conclusion.
+
+\begin{maintheorem}[All growing degrees]\label{thm:all-d}
+Conditional on the sparse and intermediate companion theorems~\cite{Kurz2026Sparse,Kurz2026WallBreaker} and the truncation-repaired intermediate theorem~\cite{Kurz2026Intermediate} (Section~\ref{sec:seam}), for every integer sequence $d = d(n) \to \infty$ satisfying $d \le n - 2$ and $nd$ even, there exist deterministic integers $u(n, d)$ such that
+\[
+  \Prob\bigl(\alpha(G_{n,d}) \in \{u(n,d) - 1,\, u(n,d)\}\bigr) \;\longrightarrow\; 1 \qquad (n \to \infty).
+\]
+\end{maintheorem}
+
+Table~\ref{tab:phase} summarizes the resulting phase diagram across the entire degree spectrum.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Degree regime & Behaviour of $\alpha(G_{n,d})$ & Mechanism / Source \\
+\midrule
+$1 \ll d \le n^{1/4}$ & $\{u-1, u\}$ whp, $u \sim \frac{2n}{d}\ln d$ & Frozen cores, whole-table~\cite{Kurz2026Sparse} \\
+$n^{1/5+\varepsilon} \le d \le n^{1/3-\varepsilon}$ & $\{u-1, u\}$ whp & Admissible deg.\ seq.~\cite[Thm.~1]{Kurz2026WallBreaker} \\
+$n^{1/3-\varepsilon} \le d \le n^{3/7+\varepsilon}$ & $\{u-1, u\}$ whp & Truncated BH (\S\ref{sec:seam},~\cite{Kurz2026Intermediate}) \\
+$n^{3/7+\varepsilon} \le d \le (1-\eta)n$ & $\{u-1, u\}$ whp; Pois.; shift $-\frac{4p\Ld^2}{qna^3}$ & Induced matchings (Thms.~\ref{thm:dense}--\ref{thm:shift}) \\
+$\dbar = n^{1-o(1)}$, $\dbar = o(n)$ & $\{u-1, u\}$ whp, $u \to \infty$; Pois.\ window & Complement cliques (Thm.~\ref{thm:ultradense}) \\
+$\dbar = c\, n^{1 - 2/(k-1)}$ ($k \ge 4$) & $\{k-1, k\}$ whp, $\Pois(c^{\binom{k}{2}}/k!)$ & Complement $k$-cliques (Thm.~\ref{thm:ultradense}(c)) \\
+$1 \ll \dbar \ll n^{1/3}$ & $3$ whp & Complement triangles (Thm.~\ref{thm:ultradense}(a)) \\
+Fixed $\dbar \ge 2$ & $\{2, 3\}$ whp, $\Prob(2) \to e^{-(\dbar-1)^3/6}$ & Wormald~\cite[Thm.~2.5]{Wormald1999} (Thm.~\ref{thm:ultradense}(a)) \\
+$\dbar = 1$ ($d = n-2$) & $2$ deterministically & Complement is a matching \\
+\bottomrule
+\end{tabular}
+\caption{Complete phase diagram of $\alpha(G_{n,d})$ across all growing degrees $d(n) \to \infty$ with $d \le n-2$ and $nd$ even.}
+\label{tab:phase}
+\end{table}
+
+% =====================================================================
+\section{Enumeration Input and Exact Conditioning}
+\label{sec:enum}
+% =====================================================================
+
+In the dense regime $n^{3/7+\varepsilon} \le d \le (1-\eta)n$, our sole external asymptotic enumeration input is Liebenau and Wormald~\cite[Eq.~(1.1), Conjecture~1.2, and Corollary~1.5]{LiebenauWormald2024}. For a length-$N$ nonnegative integer sequence $\mathbf{s} = (s_1, \dots, s_N)$ of even sum, define
+\[
+  M := N - 1,\qquad
+  \bar{s} := \frac{1}{N}\sum_{j=1}^N s_j,\qquad
+  \mu := \frac{\bar{s}}{M},\qquad
+  \gamma_2 := \frac{1}{M^2}\sum_{j=1}^N (s_j - \bar{s})^2.
+\]
+(Writing $\bar{s}$ for the mean degree avoids any clash with the unconstrained comparison vertex $x$ in Section~\ref{sec:exchange} and the column indices $j_1, j_2$ in Section~\ref{sec:coverage}.) For an absolute constant $\epsilon_0 > 0$, under the hypotheses
+\begin{equation}\label{eq:lw-hyp}
+  N \min(\bar{s}, M - \bar{s}) \to \infty, \qquad
+  \max_{1 \le j \le N} |s_j - \bar{s}| = o\!\left(N^{\epsilon_0}\sqrt{\min(\bar{s}, M - \bar{s})}\right),
+\end{equation}
+the number $g(\mathbf{s})$ of labelled simple graphs with degree sequence $\mathbf{s}$ satisfies
+\begin{equation}\label{eq:lw-formula}
+  g(\mathbf{s}) \;=\; (1 + o(1))\sqrt{2}
+  \exp\!\left(\frac{1}{4} - \frac{\gamma_2^2}{4\mu^2(1-\mu)^2}\right)
+  \bigl[\mu^\mu (1-\mu)^{1-\mu}\bigr]^{NM/2}
+  \prod_{j=1}^N \binom{M}{s_j},
+\end{equation}
+uniformly over sequences satisfying~\eqref{eq:lw-hyp} (by passing to a worst-case sequence). We use~\eqref{eq:lw-formula} \emph{only} at relative precision $1 + o(1)$ or as a crude factor against exponentially small tails; we never difference its unknown $o(1)$ relative error. Higher-order precision is supplied independently by the exact conditional exchange identity in Section~\ref{sec:exchange}.
+
+Given a vertex support $V_0 \subseteq [n]$ of size $m = O(k)$, set $N := n - m$, and fix an induced graph $H = G[V_0]$ with internal degrees $h_v := \deg_H(v)$ ($v \in V_0$). If $A \in \{0, 1\}^{m \times N}$ denotes the cross adjacency matrix between $V_0$ and $[n] \setminus V_0$ with column sums $c_j := \sum_{v \in V_0} A_{vj}$ ($1 \le j \le N$), then the exact number of labelled $d$-regular graphs on $[n]$ with $G[V_0] = H$ is
+\begin{equation}\label{eq:exact-cond}
+  \sum_{\substack{A \in \{0, 1\}^{m \times N}\\ \text{row sums } d - h_v}} g\bigl((d - c_j)_{j=1}^N\bigr),
+\end{equation}
+with the convention $g(\mathbf{s}) = 0$ whenever any entry is negative. Note that $\sum_{j=1}^N (d - c_j) = nd - 2md + 2|E(H)|$ is always even, and~\eqref{eq:exact-cond} preserves all external edges incident to $V_0$.
+
+On the truncated region $\max_j c_j \le D := \lceil \ln^2 n \rceil$, since $m d / N = O(\Ld)$, we have $\bar{s} = d - O(\Ld)$, $M - \bar{s} \ge c_\eta n$, $\sqrt{\min(\bar{s}, M - \bar{s})} \ge c_\eta \sqrt{d} \ge c_\eta n^{3/14}$, and $\gamma_2 = O((\ln^4 n)/n)$. Thus~\eqref{eq:lw-hyp} holds with polynomial room, and the squared correction $\gamma_2^2/(4\mu^2(1-\mu)^2) = O((\ln^8 n)/d^2) = o(1)$. Section~\ref{sec:coverage} justifies truncation at $D$ even under exponentially rare exterior events. When $p$ is bounded away from $0$, $m = O(\ln n)$ so no truncation is needed; for fixed $H$, all cross matrices have residual weights within a factor $\exp(O(\ln^2 n))$ of each other because the linear Taylor terms of $\ln\binom{M}{\bar{s} + z_j}$ cancel on summation and the second derivatives are $O(1/n)$ throughout the range.
+
+% =====================================================================
+\section{Conditional Exchange Identity and Second-Order Absence Expansion}
+\label{sec:exchange}
+% =====================================================================
+
+Throughout this section we consider supports $V_0$ of size $m = O(k)$ (including finitely many auxiliary vertices), conditioning $G_{n,d}$ on the absence of a forbidden simple graph $F$ on $V_0$ and optionally the presence of a disjoint prescribed edge set $E_{\mathrm{pres}}$. Write $P_{uv}$ for the conditional probability of a free pair $uv$, $f_v := \deg_F(v)$, $l_v := \deg_{E_{\mathrm{pres}}}(v)$, and $\rho := k/n$, so that $\rho^2 = O(1/d)$ and $pk \asymp \Ld$. Define the invariants of $F$:
+\begin{equation}\label{eq:F-invariants}
+  E := |E(F)|,\quad
+  W := \sum_v \binom{f_v}{2},\quad
+  Z := \sum_v \binom{f_v}{3},\quad
+  P(F) := \sum_{uv \in E(F)} (f_u - 1)(f_v - 1),
+\end{equation}
+and the second-order polynomial
+\begin{equation}\label{eq:J-def}
+  J(F) \;:=\; \left(2 + \frac{t}{2}\right) W + (2 + t) Z + P(F) - E(E - 1).
+\end{equation}
+
+\subsection{Crude switching bound and exact exchange identity}
+\label{sec:exchange-id}
+
+\begin{lemma}[Crude bound and exact exchange identity]\label{lem:exchange}
+For $p$ below a sufficiently small absolute constant, every free pair satisfies $P_{uv} \le C p$ (even with arbitrary prescribed edges inside $V_0$ and $O(d)$ auxiliary vertices); at higher density $P_{uv} \le C_\eta p$ is trivial. Moreover, for any distinct vertices $u, v, x$ such that $x$ has no forbidden edges, $uv$ and $ux$ are free, and $C_{vx} := |N_G(v) \cap N_G(x)|$, $B := 2(d - \bfone_{vx} - C_{vx})$, $D_u := \bfone_{uv} + \bfone_{ux} - 2\bfone_{uv}\bfone_{ux}$, we have the exact identity
+\begin{equation}\label{eq:exchange-id}
+  P_{uv} - P_{ux} \;=\; \Exp\!\left[D_u\,\frac{T_x - T_v}{B - T_x - T_v}\right],
+\end{equation}
+where on the $B$ exclusive positions $\{y \notin \{v,x\} : \bfone_{vy} + \bfone_{xy} = 1\}$, $T_x$ (respectively $T_v$) counts those forced to attach to $x$ (respectively $v$) by the constraints (with $0/0 := 0$).
+\end{lemma}
+
+\begin{proof}
+For the crude bound at small $p$, from any realization containing $uv$, delete $uv$ and an oriented edge $yz$ disjoint from $V_0 \cup \{u, v\}$ and add $uy, vz$ (requiring both absent). There are at least $nd - 2md - 2d^2 \ge \tfrac{1}{2}nd$ forward switchings and at most $d^2$ inverse switchings, yielding $P_{uv} \le 2d/n \le 3p$. Conditioning purely on absence is feasible by successive deletion at small $p$ and by~\eqref{eq:lw-formula}--\eqref{eq:exact-cond} for the empty internal graph at higher density.
+
+For~\eqref{eq:exchange-id}, expose all edges except those joining $\{v, x\}$ to $[n] \setminus \{v, x\}$, expose $\bfone_{vx}$, and expose the pairwise sums $\bfone_{vy} + \bfone_{xy}$ for all $y \notin \{v, x\}$. Equality of degrees $\deg(v) = \deg(x) = d$ forces the $B$ exclusive positions to be split equally ($B/2$ to $v$ and $B/2$ to $x$). Among the $B - T_x - T_v$ unconstrained exclusive positions, exactly $B/2 - T_v$ are assigned to $v$ and $B/2 - T_x$ to $x$, uniformly at random. If $D_u = 1$ (so $u$ is an unconstrained exclusive position), then $B - T_x - T_v \ge 1$ and
+\[
+  \Prob(uv \in G \mid \text{exposed}) - \Prob(ux \in G \mid \text{exposed})
+  \;=\; \frac{(B/2 - T_v) - (B/2 - T_x)}{B - T_x - T_v}
+  \;=\; \frac{T_x - T_v}{B - T_x - T_v}.
+\]
+Taking expectations yields~\eqref{eq:exchange-id}.
+\end{proof}
+
+Next, $B \ge c d$ and $T_x + T_v \le B/2$ hold except with probability $n^{-\omega(1)}$, persisting under any fixed number of compatible prescribed edges (including edges touching $x$). At small $p$, having $\ge \lfloor d/2 \rfloor$ common neighbours requires $r = \lfloor d/2\rfloor - O(1)$ fresh pairs of edges, with union bound $\binom{n}{r}(Cp)^{2r} \le (C'p)^r = n^{-\omega(1)}$ by the crude switching bound; similarly, having $r' = \lfloor c d / 4\rfloor$ neighbours of $x$ in $N_F(v)$ has probability at most $\binom{O(k)}{r'-O(1)}(Cp)^{r'-O(1)} = n^{-\omega(1)}$. At higher density, include $v, x$ in $V_0$ and condition on any feasible $H$: under independent uniform cross rows the intersection is hypergeometric with mean $dp + O(\ln n)$, so a linear excess has probability $e^{-\Omega(n)}$ by the sampling-without-replacement Chernoff bound; the $\exp(O(\ln^2 n))$ weight variation from Section~\ref{sec:enum} preserves this tail, and $T_x + T_v = O(\ln n)$.
+
+In~\eqref{eq:exchange-id}, a position contributing to $T_x$ requires a present edge from $x$ into $N_F(v)$ (or a prescribed edge at $x$); jointly with $D_u = 1$, each choice in $N_F(v)$ costs $O(p^2)$ and each prescribed edge in $T_v$ (at most $l_v$) costs $O(p)$. Hence for $O(1)$ prescribed edges,
+\[
+  |P_{uv} - P_{ux}| \;=\; O\!\left(p\left(\frac{f_v}{n} + \frac{l_v}{d}\right)\right) + n^{-\omega(1)}.
+\]
+Summing around $u$ (using $n - 1 - f_u - l_u$ free positions and $d - l_u$ remaining edges) gives
+\begin{equation}\label{eq:Puv-first}
+  P_{uv} \;=\; p\bigl(1 + O(\rho + 1/d)\bigr),
+\end{equation}
+so each successive fixed free edge remains feasible to prescribe. Moreover, when $f_u = 0$, the average comparison error over all $v$ is $O(p(k^2/n^2 + 1/(nd)))$ since $\sum f_v = O(k^2)$ and $\sum l_v = O(1)$, yielding the refinement
+\begin{equation}\label{eq:Puv-unconstrained}
+  P_{uv} \;=\; p\bigl(1 + O(1/d + f_v/n)\bigr) \qquad (f_u = 0).
+\end{equation}
+
+\subsection{Precision of the random denominator}
+\label{sec:denom}
+
+\begin{lemma}[Codegree moments and refined marginal]\label{lem:denom}
+For $x$ with $f_x = 0$, even after prescribing $O(1)$ compatible edges,
+\begin{equation}\label{eq:codeg-moments}
+  \Exp[C_{vx}] \;=\; d p + O(1),\qquad
+  \Exp\bigl[(C_{vx} - d p)^2\bigr] \;=\; O(d).
+\end{equation}
+Consequently, with $O(1)$ prescribed edges,
+\begin{equation}\label{eq:Puv-linear}
+  P_{uv} \;=\; p\left(1 + \frac{f_u + f_v}{n} + O\!\left(\frac{1}{d}\right)\right).
+\end{equation}
+When no edges are prescribed ($E_{\mathrm{pres}} = \varnothing$), writing $S_v := \sum_{w \in N_F(v)} f_w$ and $c_0 := (1 - 2p)/q$,
+\begin{equation}\label{eq:Puv-diff2}
+  P_{uv} - P_{ux} \;=\; \frac{p}{n}\left[f_v + \frac{S_v + c_0 f_u f_v + f_v^2}{n} + O\!\left(\frac{f_v}{d}\right)\right].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For~\eqref{eq:codeg-moments}, sum $\Prob(vy, xy \in G)$ over $y \neq v, x$ by first requiring $vy$ and then $xy$. Outside $V_0$, the second factor is $p(1 + O(1/d))$ by~\eqref{eq:Puv-unconstrained}; inside $V_0$, its extra error is $O(p\rho)$ over at most $O(kp + 1)$ expected first edges; exceptional prescribed $xy$ contribute $O(1)$. Since $\sum_y \Prob(vy) = d - O(1)$ and $kp\rho = O(\Ld^2/d)$, $\Exp[C_{vx}] = dp + O(1)$. For the second factorial moment, require $vy, vz$ first for distinct $y, z$ and then $xy, xz$: off the prescribed exceptions the second product is $p^2(1 + O(1/d) + O(\rho)\bfone_{\{y\text{ or }z\in V_0\}})$, first-pair weights sum to $d^2 + O(d)$, marked ones to $O(d(kp+1))$, and pairs touching a prescribed $xy$ or $xz$ cost $O(d)$. Thus $\Exp[C_{vx}(C_{vx}-1)] = d^2 p^2 + O(d)$, giving~\eqref{eq:codeg-moments}.
+
+For~\eqref{eq:Puv-linear}, set $T := \sum_{w \in N_F(v)} \bfone_{xw}$ so $T_x = T$ (up to $O(1)$ prescribed edges at $x$, which together with $T_v$ cost $O(p/d)$). Expand $D_u = \bfone_{uv} + \bfone_{ux} - 2\bfone_{uv}\bfone_{ux}$. Conditioning on each two- or three-edge term of $D_u T$, we have $B = 2dq + O_{L^2}(\sqrt{d})$ by~\eqref{eq:codeg-moments} and $\Exp[T^2] = O((1 + pk)^2)$. Replacing $(B - T_x - T_v)^{-1}$ by $(2dq)^{-1}$ in conditional mean incurs relative error $O(d^{-1/2} + \rho)$ on the good event plus $n^{-\omega(1)}$. By~\eqref{eq:Puv-first}, each $w \in N_F(v)$ contributes numerator expectation $2p^2 q + O(p^2 \rho)$. Since $\rho(\rho + d^{-1/2}) = O(1/d)$, we get $P_{uv} - P_{ux} = p f_v / n + O(p/d)$, and degree summation around $u$ gives~\eqref{eq:Puv-linear}.
+
+Now assume $E_{\mathrm{pres}} = \varnothing$, so $T_v = 0$ and $T_x = T$. Conditional on each of the two- or three-edge events in $D_u T$, \eqref{eq:Puv-first} and $pk\rho = o(1)$ yield $\Exp[T] = p f_v + O(1)$, and expanding $(B - T)^{-1}$ linearly about $2dq$ using~\eqref{eq:codeg-moments} (whose mean-square displacement is $O(d + \Ld^2) = O(d)$) gives
+\begin{equation}\label{eq:recip-exp}
+  \Exp\!\left[\frac{1}{B - T}\right] \;=\; \frac{1}{2dq}\left(1 + \frac{f_v}{2qn} + O\!\left(\frac{1}{d}\right)\right).
+\end{equation}
+For each $w \in N_F(v)$, applying~\eqref{eq:Puv-linear} sequentially to the three indicator products $\bfone_{xw}\bfone_{uv}$, $\bfone_{xw}\bfone_{ux}$, and $-2\bfone_{xw}\bfone_{uv}\bfone_{ux}$ gives leading weights $p^2, p^2, -2p^3$ and first-order $1/n$ coefficients $f_w + f_u + f_v$, $f_w + f_u$, and $f_w + 2f_u + f_v$ respectively. Dividing their weighted sum $2q f_w + 2(1 - 2p)f_u + (1 - 2p)f_v$ by $2q$ produces $f_w + c_0 f_u + \frac{1 - 2p}{2q}f_v$. Adding the reciprocal correction $\frac{1}{2q}f_v$ from~\eqref{eq:recip-exp} makes the coefficient of $f_v$ equal to $\frac{1 - 2p + 1}{2q} = 1$. Summing over $w \in N_F(v)$ gives~\eqref{eq:Puv-diff2}.
+\end{proof}
+
+\subsection{Summing conditional probabilities and edge-order averaging}
+\label{sec:order-avg}
+
+\begin{proposition}[Universal absence expansion]\label{prop:absence}
+Uniformly for every forbidden graph $F$ on $m = O(k)$ vertices,
+\begin{equation}\label{eq:absence-exp}
+  \ln\Prob(G_{n,d} \cap F = \varnothing) \;=\; -a E - \frac{t}{n} W - \frac{t}{n^2} J(F) + O\!\left(\frac{p k^3}{n d}\right),
+\end{equation}
+where $E, W, Z, P(F), J(F)$ are given by~\eqref{eq:F-invariants}--\eqref{eq:J-def}. In particular:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item For a single $k$-set $S$,
+\begin{equation}\label{eq:single-indep}
+  \ln\Prob(S\text{ independent}) \;=\; -a K - U(k) + O\!\left(\frac{p k^4}{n^2}\right),
+  \qquad U(k) = \frac{t k(k-1)(k-2)}{2n}.
+\end{equation}
+\item For two $k$-sets intersecting in $i$ vertices ($0 \le i \le k$), write $b_i := k - i$, $c_i := 2k - i - 1$, $h := k - 1$,
+\[
+  E_i = 2K - \binom{i}{2},\quad
+  W_i = i\binom{c_i}{2} + 2 b_i \binom{h}{2},\quad
+  Z_i = i\binom{c_i}{3} + 2 b_i \binom{h}{3},
+\]
+\[
+  P_i = \binom{i}{2}(c_i - 1)^2 + 2 i b_i (c_i - 1)(h - 1) + 2\binom{b_i}{2}(h - 1)^2,
+\]
+and $\Delta X := X_i - 2 X_k$. Then uniformly for every $0 \le i \le k$,
+\begin{equation}\label{eq:pair-ratio}
+  \ln R_i \;=\; a\binom{i}{2} - \frac{t}{n}\Delta W - \frac{t}{n^2}\Delta J + O\!\left(\frac{p k^3}{n d}\right).
+\end{equation}
+At $i = 0$ and $i = 1$,
+\begin{align*}
+  \ln R_0 &= \frac{2 t K^2}{n^2} + O\!\left(\frac{p k^3}{nd}\right),\\
+  \ln R_1 &= -\frac{t h^2}{n} + \frac{2 t K^2}{n^2} - \frac{t h^2}{n^2}\bigl[2 + t/2 + (4+t)(k-2)\bigr] + O\!\left(\frac{p k^3}{nd}\right).
+\end{align*}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Sum~\eqref{eq:Puv-diff2} over the $n - 1 - f_u$ free neighbours $v$ of $u$. Since $\sum_{v \text{ free}} f_v = 2E - f_u - S_u$ and the second-order terms divide by $n - 1 - f_u$ to contribute $O(p\rho^3)$, expanding $d/(n - 1 - f_u)$ and adding back~\eqref{eq:Puv-diff2} at $v$ yields the symmetric expansion
+\begin{equation}\label{eq:Puv-second}
+  P_{uv} \;=\; p\left[1 + \frac{f_u + f_v}{n}
+  + \frac{f_u^2 + f_v^2 + S_u + S_v - 2E + c_0 f_u f_v}{n^2}
+  + O\!\left(\frac{k}{nd}\right)\right].
+\end{equation}
+Insert the edges of $F$ one at a time in an ordering $\pi$. At each step, apply~\eqref{eq:Puv-second} to the prefix graph $F_{<\pi}$ and expand $\ln(1 - P_{uv}) = -a - \frac{t}{n}(f_u + f_v) - \frac{t}{n^2}\bigl[(1 + t/2)(f_u^2 + f_v^2) + f_u f_v + S_u + S_v - 2E\bigr] + O(pk/(nd))$, using $c_0 + t = 1$. Now average the summed expression over all $E!$ orderings $\pi$ of $E(F)$:
+\begin{itemize}[nosep]
+\item At each vertex $v$, its prefix degrees take the values $0, 1, \dots, f_v - 1$ in every order, so $\sum (f_u + f_v) = W$ and $\sum (f_u^2 + f_v^2) = W + 2Z$.
+\item In $\sum f_u f_v$, each pair of distinct edges incident to opposite endpoints of a middle edge $uv \in E(F)$ contributes $1$ if and only if both precede $uv$ in $\pi$ (probability $1/3$), giving mean $P(F)/3$ (including triangles).
+\item In $\sum (S_u + S_v)$, each previous edge $uw$ incident to $u$ contributes $1$ for itself (total $W$) plus $1$ for every other edge incident to $w$ that precedes $uv$ (probability $1/3$ per ordered pair of extensions from each middle edge, twice per path, giving $2P(F)/3$).
+\item The term $-2E_{\text{prefix}}$ sums to $-E(E - 1)$ in every ordering.
+\end{itemize}
+Collecting coefficients gives $(1 + t/2)(W + 2Z) + P(F)/3 + (W + 2P(F)/3) - E(E-1) = J(F)$, proving~\eqref{eq:absence-exp}. Parts~(a) and~(b) follow immediately by evaluating $W, Z, P(F)$ on $K_k$ and on the union of two $K_k$'s sharing $i$ vertices, noting $J = O(k^4)$ and $p k^4/n^2 = O(n\Ld^4/d^3) = o(1)$.
+\end{proof}
+
+We also record the prescribed-edge estimate needed for matchings.
+
+\begin{lemma}[Prescribed present edges]\label{lem:prescribed}
+Suppose $r' = O((1 + n/d^2)\Ld^6)$ with $r' k/n + (r')^2/d = o(1)$ (in our application either $d \le n^{0.55}$ or $r' = 0$). Conditional on $G_{n,d} \cap F = \varnothing$, any specified set of $r'$ edges inside $V_0$ disjoint from $F$ is present with probability $(1 + o(1))p^{r'}$. Moreover, any $j$ additional required edges inside $V_0$ have conditional probability at most $(Cp)^j$.
+\end{lemma}
+
+\begin{proof}
+At small $p$, the crude switching bound is unchanged. In the codegree tail for~\eqref{eq:exchange-id}, omit at most $O(r') = o(d)$ prescribed positions; since $T_v \le l_v \le r'$ and $\sum l_v = 2r'$, Lemma~\ref{lem:exchange} and degree summation give $P_{uv} = p(1 + O(k/n + r'/d))$ for every free edge along the reveal. Multiplying $r'$ successive marginals incurs relative error $O(r' k/n + (r')^2/d) = o(1)$. The crude bound $(Cp)^j$ follows directly from iterative deletion switching (or trivially at bounded-below density).
+\end{proof}
+
+\subsection{Shorter route when only concentration and the Poisson window are needed}
+\label{sec:short-route}
+
+The proofs of Theorem~\ref{thm:dense} require only $\ln\Prob(G \cap F = \varnothing) = -a E - t W / n + o(1)$, bypassing~\eqref{eq:Puv-unconstrained}--\eqref{eq:Puv-second}. Indeed, with $E_{\mathrm{pres}} = \varnothing$, conditioning on any two- or three-edge product in $D_u T$ gives $\Exp[C_{vx}] = O(1 + n p^2)$ and $\Exp[T] = O(1 + k p)$ by the crude bound. Replacing $(B - T)^{-1}$ by $(2d)^{-1}$ costs relative $O(p + \rho)$ (since $1/d = O(\rho)$); the two positive terms have probability $p^2(1 + O(\rho))$ by~\eqref{eq:Puv-first} and the negative term is $O(p^3)$, giving $P_{uv} - P_{ux} = p f_v/n + O(p\rho(p + \rho))$. Degree summation yields $P_{uv} = p(1 + (f_u + f_v)/n + O(\rho(p + \rho)))$, and summing over $O(k^2)$ edges incurs total error $O(pk^2 \rho(p + \rho)) = O(\Ld^3/d + n\Ld^4/d^3) = o(1)$.
+
+% =====================================================================
+\section{Exterior Coverage Under Residual Weights}
+\label{sec:coverage}
+% =====================================================================
+
+To estimate exponentially rare exterior coverage probabilities multiplicatively in~\eqref{eq:exact-cond}, consider increasing events $\calC$ requiring every column $j \in \{1, \dots, N\}$ of the $m \times N$ cross matrix $A$ to satisfy one of the following (for fixed subsets $T_1, \dots, T_v, P_1 \subseteq V_0$):
+\begin{itemize}[nosep]
+\item at least two $1$'s in $T_1$ (single strict coverage);
+\item at least two $1$'s in each of $T_1, \dots, T_v$ (simultaneous $v$-fold strict coverage, $v = O(1)$);
+\item at least two $1$'s in $T_1$ or at least one $1$ in $P_1$ (relaxed coverage).
+\end{itemize}
+Each satisfied column has a certificate of at most $2v$ entries. Write $\Prob_z$ for the product law of independent $\mathrm{Bernoulli}(z)$ matrix entries.
+
+\subsection{Column-sum truncation with relative precision}
+\label{sec:truncation}
+
+Set $D := \lceil \ln^2 n \rceil$. Replace $g((d - c_j)_{j=1}^N)$ in~\eqref{eq:exact-cond} by $\prod_{j=1}^N w(c_j)$, where $w(c) := \binom{M}{d - c}$ for $0 \le c \le D$ and $\ln w(c)$ is extended linearly for $c > D$ using its last increment $\ln w(D) - \ln w(D-1)$. For large $n$, $w$ is positive and log-concave.
+
+\begin{lemma}[Relative truncation]\label{lem:truncation}
+Fix a feasible induced graph $H = G[V_0]$. Under both the exact law~\eqref{eq:exact-cond} and the replacement product law $\prod_j w(c_j)$, with or without the increasing condition $\calC$, the probability that $\max_j c_j > D$ is $n^{-\omega(1)}$ whenever the event is nonempty. Consequently,
+\[
+  \Prob(\calC \mid G[V_0] = H) \;=\; (1 + o(1))\,\Prob_w(\calC \mid \text{row sums } d - h_v).
+\]
+\end{lemma}
+
+\begin{proof}
+Fix a column $j_1$ of sum $s \ge D/2$. Pick any $1$ in column $j_1$ outside a fixed certificate of size $\le 2v$ and move it along its row to a $0$ in another column $j_2$ of sum $< D/3$. Each row has at least $N - d = \Omega(n)$ zeros, and at most $O(md/D) = o(n)$ columns have sum $\ge D/3$, so there are $\Omega(sn)$ valid forward moves preserving $\calC$ and at most $md$ inverse moves.
+
+Weight cannot decrease under this move: for $\prod_j w(c_j)$ this is log-concavity; for the exact graph count $g((d - c_j))$, the two residual degrees $d - c_{j_1}$ and $d - c_{j_2}$ move strictly closer together. To verify monotonicity of $g$, fix all edges outside the two vertices $j_1, j_2$ and fix their mutual edge; the remaining degrees determine forced double, zero, and exclusive positions, and the binomial coefficient splitting the exclusive positions increases toward the midpoint, so summing over remainders preserves monotonicity. Hence the mass with column $j_1$ at sum $s$ is at most $O(\Ld / s)$ times the mass at $s - 1$. Iterating from $D/2$ to $D$ and taking a union bound over $N$ columns yields $n^{-\omega(1)}$.
+
+For fixed $H$, the mean residual degree $\bar{s}$ in~\eqref{eq:lw-formula} is fixed, so on $\{\max_j c_j \le D\}$ all factors in~\eqref{eq:lw-formula} other than $\prod_j \binom{M}{d - c_j}$ agree up to a uniform factor $1 + o(1)$. Applying truncation separately to the numerator and denominator (never dividing a tail by a rare event) completes the proof.
+\end{proof}
+
+\subsection{Coupling weighted rows to independent Bernoulli entries}
+\label{sec:coupling}
+
+Set the balanced coupling parameter
+\begin{equation}\label{eq:delta-bal}
+  \delta \;:=\; d^{-1/3}, \qquad p_\pm \;:=\; p(1 \pm \delta).
+\end{equation}
+Notice that at $d = n^{9/20}$, $\delta = n^{-3/20}$ (giving exact symmetric $n^{0.05}$ margins on both sides of the coverage trade-off below), and across all $n^{3/7+\varepsilon} \le d \le (1-\eta)n$ we have $p_+ \le 1 - \eta/2 < 1$ for large $n$, $\lambda := O(D/d) = O((\ln^2 n)/d) = o(\delta)$, $m/n = O(\Ld/d) = o(\delta)$, and $D/(d\delta) = O((\ln^2 n)/d^{2/3}) = o(1)$.
+
+\begin{proposition}[Two-sided Bernoulli coupling]\label{prop:coupling}
+Uniformly over all feasible induced graphs $H = G[V_0]$ and every increasing column event $\calC$ as above,
+\begin{equation}\label{eq:coupling}
+  \Prob(\calC \mid G[V_0] = H) \;\le\; (1 + o(1))\Bigl(\Prob_{p_+}(\calC) + e^{-\Omega(d\delta^2)}\Bigr).
+\end{equation}
+If moreover $\max_{v \in V_0} h_v \le D$, then
+\begin{equation}\label{eq:coupling-lower}
+  \Prob(\calC \mid G[V_0] = H) \;\ge\; (1 - o(1))\Bigl(\Prob_{p_-}(\calC) - e^{-\Omega(d\delta^2)}\Bigr).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Work under the replacement law $\Prob_w$ of Lemma~\ref{lem:truncation}. Swapping a single $1$ and $0$ in one row changes two column sums by $\pm 1$, multiplying the weight by at most $e^{\pm \lambda}$ where $\lambda = O(D/d) = o(\delta)$ (the discrete slopes $\ln[(d-c)/(M-d+c+1)]$ vary by $O(D/d)$ up to $D$ and are constant beyond $D$). This ratio bound survives summation over future rows conditional on earlier rows. Hence, generating a row of weight $r = d - h_v$ in uniformly random order, the next-point law given any prefix lies within $e^{\pm\lambda}$ of uniform on the remaining columns (by transposing any two candidate columns in the completions).
+
+\emph{Upper coupling.} Propose columns from a fresh independent stream of uniform labels, skipping already accepted columns, and accept by rejection sampling with envelope $e^\lambda$ times uniform on the unused columns. Since $\lambda = o(\delta)$ and $r \le d$, a binomial tail bound gives at most $d\delta/4$ rejections before $r$ acceptances except with probability $e^{-\Omega(d\delta)}$. All accepted labels then lie in the first $r + \lfloor d\delta/4 \rfloor$ distinct labels of the stream, whose order of first appearances is uniform. Draw an independent $\Bin(N, p_+)$ prefix length of that order; its mean is $N p_+ = d(1 - (m-1)/(n-1))(1+\delta) \ge d(1 + 3\delta/4)$ since $m/n = o(\delta)$, so it dominates $r + d\delta/4$ except with probability $e^{-\Omega(d\delta^2)}$. Using fresh independent randomness for each row produces a genuine product matrix $\mathrm{Bernoulli}(p_+)$, and a union bound over $m = O(k)$ rows proves~\eqref{eq:coupling}.
+
+\emph{Lower coupling.} Write each next-point law as a mixture placing weight $e^{-\lambda}$ on uniform over the unused columns, driven by independent coins. Realize the uniform draws by taking the next unused label from a fresh uniform permutation, skipping labels already picked by residual draws (which depend only on exposed history and fresh randomness, preserving uniformity of the remaining permutation). After $j$ uniform draws, at least the first $j$ entries of the permutation belong to the row. When $h_v \le D$ so $r \ge d - D$, with failure probability $e^{-\Omega(d\delta)}$ there are at least $d - D - d\delta/4 \ge d(1 - \delta/2)$ uniform draws. An independent $\Bin(N, p_-)$ prefix fits inside this count except with probability $e^{-\Omega(d\delta^2)}$. Applying Lemma~\ref{lem:truncation} and a union bound over $m$ rows proves~\eqref{eq:coupling-lower}.
+\end{proof}
+
+\subsection{Coverage asymptotics and balanced exponent audit}
+\label{sec:coverage-conseq}
+
+In the threshold window where $q^k = \Theta(\Ld^2/d^2)$ and $k \sim 2\Ld/a$, set
+\begin{equation}\label{eq:R-I0-def}
+\begin{gathered}
+  R := \begin{cases} \lceil (1 + n/d^2)\Ld^6 \rceil & d \le n^{0.55},\\ 0 & d > n^{0.55},\end{cases}
+  \qquad
+  I_0 := \begin{cases} \lceil (1 + n/d^2)\Ld^9 \rceil & d \le n^{0.55},\\ 0 & d > n^{0.55},\end{cases}\\[3pt]
+  B_k := q^k + k p q^{k-1}.
+\end{gathered}
+\end{equation}
+
+\begin{corollary}[Single, relaxed, and simultaneous coverage]\label{cor:coverage}
+Suppose $|T_j| = k - r_j$ with $0 \le r_j \le R$ and $|P_1| = 2 r_1$ disjoint from $T_1$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item Single strict coverage on $T_1$ (or relaxed coverage on $(T_1, P_1)$) has conditional probability at most $(1 + o(1))e^{-n B_k}$, with matching asymptotic equality whenever $\max_{v \in V_0} h_v \le D$.
+\item For any fixed $v \ge 2$, if $|T_a \cap T_b| \le I_0$ for all $1 \le a < b \le v$, simultaneous $v$-fold strict coverage has conditional probability at most $(1 + o(1))e^{-v n B_k}$, with matching asymptotic equality whenever $\max_{v \in V_0} h_v \le D$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Under $\Prob_z$ ($z = p_\pm$), a column fails single strict coverage with probability $(1-z)^{|T_1|}(1 + |T_1|z/(1-z))$, and in the relaxed case multiplied by $(1-z)^{2r_1}$. Its relative difference from $B_k$ is $O_\eta(\delta \Ld + p R + R/k)$. Since $B_k = O(\Ld^3/d^2)$ and $\delta = d^{-1/3}$, both the relative error in the exponent and the ratio of $n B_k$ to $d \delta^2$ scale identically:
+\[
+  n B_k \delta \Ld \;=\; O\!\left(\frac{n \Ld^4}{d^{7/3}}\right) \;\le\; O\!\left(n^{-7\varepsilon/3}\Ld^4\right) \to 0,
+  \qquad
+  \frac{n B_k}{d \delta^2} \;=\; O\!\left(\frac{n \Ld^3}{d^{7/3}}\right) \;\le\; O\!\left(n^{-7\varepsilon/3}\Ld^3\right) \to 0.
+\]
+Moreover $n B_k (p R + R/k) = O(n \Ld^9/d^3 + n^2 \Ld^9 / d^5) \to 0$ and $m B_k + n B_k^2 = O(n \Ld^4/d^3 + n \Ld^6/d^4) \to 0$. Thus $e^{-\Omega(d\delta^2)} = o(e^{-n B_k})$ and $(1 - B_k(1 + o(1)))^{n - m} = (1 + o(1))e^{-n B_k}$, proving~(a).
+
+For~(b), by inclusion--exclusion up to pairwise intersections in the product matrix $\Prob_z$, the single-column failure probability lies between $\sum_{a=1}^v \theta_a - \sum_{a<b} \theta_{ab}$ and $\sum_{a=1}^v \theta_a$. A column failing both $T_a$ and $T_b$ must fail on the disjoint exclusive parts $T_a \setminus T_b$ and $T_b \setminus T_a$, whose independent failure probabilities are $O(B_k)$ since $p I_0 = O(\Ld^9/d + n\Ld^9/d^3) = o(1)$. Hence $\theta_{ab} = O(B_k^2)$ and $n \sum_{a<b} \theta_{ab} = O_v(n B_k^2) = o(1)$, yielding~(b).
+\end{proof}
+
+\begin{remark}[Sharpness of $\gamma > 3/7$ for the coupling method]
+With $\delta = n^{-e}$ at $d = n^\gamma$, Corollary~\ref{cor:coverage} requires $1 - 2\gamma < e < (3\gamma - 1)/2$, which is nonempty if and only if $\gamma > 3/7$, while the next tightest constraint $(r')^2/d \to 0$ in Lemma~\ref{lem:prescribed} requires only $\gamma > 2/5$. Setting $\delta = d^{-1/3}$ ($e = \gamma/3$) equalizes both coupling margins across the entire range $n^{3/7+\varepsilon} \le d \le (1-\eta)n$ (Table~\ref{tab:exponents}).
+\end{remark}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Error quantity (log-slope in $\ln n$, $\delta = d^{-1/3}$) & $n^{0.435}$ & $n^{0.45}$ & $n^{0.50}$ & $n^{0.55}$ & $n^{0.60}$ & $n/2$ \\
+\midrule
+$n B_k \delta \Ld$ (coupling relative error) & $-0.015$ & $-0.050$ & $-0.167$ & $-0.283$ & $-0.400$ & $-1.331$ \\
+$n B_k / (d \delta^2)$ (coupling additive margin) & $-0.015$ & $-0.050$ & $-0.167$ & $-0.283$ & $-0.400$ & $-1.331$ \\
+$(r')^2 / d$ (Lemma~\ref{lem:prescribed}) & $-0.175$ & $-0.250$ & $-0.500$ & $-0.550$ & $r'=0$ & $r'=0$ \\
+$p k^4 / n^2$, $p k^3/(nd)$, $m B_k$, $a I_0^2$ & $-0.305$ & $-0.350$ & $-0.500$ & $-0.450$ & $-0.800$ & $-1.997$ \\
+Sec.~\ref{sec:second-moment} $b$-bracket ($d^{0.02} k n q^k p^2 (1+R)$) & $-0.296$ & $-0.341$ & $-0.490$ & $-0.539$ & $-0.588$ & $-0.979$ \\
+Sec.~\ref{sec:poisson} $h$-factor ($d^{0.03} p (1+R)$) & $-0.422$ & $-0.437$ & $-0.485$ & $-0.434$ & $h=0$ & $h=0$ \\
+\bottomrule
+\end{tabular}
+\caption{Leading exponents in $n$ (logarithms suppressed) of the principal error terms with balanced coupling $\delta = d^{-1/3}$, verified across all 26 error terms by \nolinkurl{verify/verify_exponents_and_seam.py}.}
+\label{tab:exponents}
+\end{table}
+
+% =====================================================================
+\section{Induced-Matching Representatives and First Moments}
+\label{sec:reps}
+% =====================================================================
+
+For integers $k \ge 1$ and $0 \le r \le k$, set $s := k + r$. A \emph{configuration} of order $k$ and matching size $r$ consists of an $s$-subset $A \subseteq [n]$ together with a specified matching of $r$ edges on $2r$ vertices $P \subseteq A$, leaving $k - r$ vertices $T := A \setminus P$. We require that the induced subgraph $G[A]$ \emph{equals} the matching (no extra edges inside $P$, inside $T$, or between $T$ and $P$).
+\begin{itemize}[nosep]
+\item A \emph{strict configuration} additionally requires every outside vertex $w \notin A$ to have at least two neighbours in $T$. Let $\Mstr_{k,r}$ count strict configurations, $M_k^* := \sum_{r=0}^R \Mstr_{k,r}$, and $\Mall_k := \sum_{r=0}^k \Mstr_{k,r}$.
+\item A \emph{relaxed configuration} requires every outside vertex $w \notin A$ to have either at least two neighbours in $T$ or at least one neighbour in $P$. Let $\Mrel_{k,r}$ count relaxed configurations and $\Mrel_k := \sum_{r=0}^k \Mrel_{k,r}$.
+\end{itemize}
+This construction modifies the augmented independent sets of Bohman and Hofstad~\cite[\S3 and Lemma~4]{BohmanHofstad2022} by requiring $G[A]$ to equal the matching and isolating the exterior test on $T$ (forcing witnesses in Section~\ref{sec:second-moment} while preventing the large-$r$ hump analyzed in Section~\ref{sec:seam}).
+
+\begin{lemma}[Deterministic induced-matching sandwich]\label{lem:sandwich}
+For every finite simple graph $G$ and every $k \ge 1$:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item If $\Mrel_k(G) > 0$ (in particular if $M_k^*(G) > 0$), then $\alpha(G) \ge k$.
+\item If $\alpha(G) = k$, then $\Mrel_k(G) \ge 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Choosing one endpoint from each of the $r$ induced matching edges together with the $k - r$ isolates $T$ yields an independent set of size $k$.
+(ii) Start with a maximum independent set of size $k$ (so $r = 0$) and among all induced-matching configurations $(A, T, P)$ of order $k$ (ignoring the exterior test), choose one maximizing $r$. An outside vertex $w \notin A$ with no neighbour in $P$ and none in $T$ enlarges the independent set to $k + 1$; one with no neighbour in $P$ and exactly one neighbour $v \in T$ moves $\{v, w\}$ into the induced matching, contradicting maximality of $r$. Hence the configuration is relaxed.
+\end{proof}
+
+Now consider the threshold potential $\Phi(z)$ in~\eqref{eq:Phi-def}. By Stirling's formula, the large positive root $z_0$ of $F_0(z_0) = 0$ satisfies
+\[
+  a(z_0 - 1) = 2\ln(n/z_0) + 2 + O(z_0/n + (\ln z_0)/z_0),\qquad
+  z_0 \sim \frac{2\Ld}{a},\qquad
+  q^{z_0 - 1} \sim \left(\frac{z_0}{e n}\right)^2.
+\]
+Evaluating $F_0(z)/z$ at $(2 \pm \epsilon)\Ld/a$ yields opposite signs since $\ln(na) = \Ld + O(1)$, and strict concavity gives uniqueness. Uniformly on any fixed multiple of the window
+\begin{equation}\label{eq:window}
+  |z - z_0| \;\le\; C\!\left(1 + \frac{n \Ld^2}{d^2}\right),
+\end{equation}
+using $\psi(x+1) = \ln x + O(1/x)$, we have $q^z = \Theta(\Ld^2/d^2)$, $F_0'(z) = -\Ld + O(\ln \Ld)$, and the derivatives of $U, n q^z, D_z$ are all $O(\Ld^3/d) = o(1)$. Because $U(z_0) + n q^{z_0} + D_{z_0} = O(n \Ld^3/d^2)$, $\Phi$ has a unique real zero $z_*$ inside~\eqref{eq:window} for a sufficiently large constant $C$.
+
+\begin{proposition}[First moments]\label{prop:first-moment}
+Uniformly for integers $k$ in~\eqref{eq:window},
+\begin{equation}\label{eq:first-moment}
+  \Exp[M_k^*] \;\sim\; \Exp[\Mrel_k] \;\sim\; e^{\Phi(k)}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $r \le R$, Proposition~\ref{prop:absence} and Lemma~\ref{lem:prescribed} give the internal probability
+\[
+  (1 + o(1))\, p^r q^{\binom{k+r}{2} - r} e^{-U(k)},
+\]
+because enlarging the forbidden clique from $k$ to $k + r$ and deleting $r$ matching edges alters $W$ by $O(r k^2)$, contributing $O(t R k^2/n) = o(1)$ in the exponent. The number of configurations is $(n)_{k+r} / ((k-r)!\, 2^r r!)$. Dividing the product by $\binom{n}{k} q^{\binom{k}{2}} e^{-U(k)}$ leaves $(1 + o(1)) D_k^r / r!$, since $(n-k)_r (k)_r / (nk)^r = 1 + o(1)$ and $q^{\binom{r}{2}} = 1 + o(1)$ (as $R k/n + R^2/k + p R^2 = o(1)$). By Corollary~\ref{cor:coverage}(a), both strict and relaxed exterior coverage contribute $(1 + o(1)) e^{-n B_k}$. Summing over $0 \le r \le R$ yields $(1 + o(1)) e^{D_k}$ (since $D_k = O(n\Ld^3/d^2) = o(R)$ for $R > 0$ and $D_k = o(1)$ for $R = 0$). As $n B_k = n q^k + 2 D_k$, we obtain $\Exp[M_k^*] \sim e^{\Phi(k)}$.
+
+For arbitrary $0 \le r \le k$, dropping coverage and using the crude bound $(Cp)^r$ for the matching while noting that deleting the $r$ matching edges removes at most $O(rk)$ wedges from $K_{k+r} \supseteq K_k$, we obtain
+\[
+  \Exp[\Mrel_{k,r}] \;\le\; e^{F_0(k) - U(k) + o(1)} \frac{(C_1 D_k)^r}{r!},
+\]
+absorbing $\exp(O(t r k/n))$ into $C_1^r$ and using $q^{\binom{r}{2}} \le 1$. (Because $G[A]$ must equal the matching, the full $\binom{k+r}{2} - r$ forbidden edges prevent any large-$r$ hump.) For $R > 0$, the tail $\sum_{r > R} (C_1 D_k)^r / r! = e^{-\Omega(R \ln \Ld)}$ is negligible even after multiplying by $e^{n B_k}$; for $R = 0$, the tail is $O(D_k) = o(1)$ and $n B_k = o(1)$. This proves~\eqref{eq:first-moment}.
+\end{proof}
+
+\begin{remark}[Failure of the raw independent-set threshold at $d \asymp \sqrt{n}$]
+Let $z_{\mathrm{raw}}$ solve $F_0(z) - U(z) = 0$ in~\eqref{eq:window} at $d \asymp \sqrt{n}$. At $k = \lfloor z_{\mathrm{raw}}\rfloor - 1$, Proposition~\ref{prop:absence}(a) gives $\ln\Exp[X_k] \in [(1-o(1))\Ld, (2+o(1))\Ld]$, yet $D_k = \Theta(\Ld^3) \gg \Ld$. Hence $\Phi(k) \to -\infty$, so Proposition~\ref{prop:first-moment} and Section~\ref{sec:thm1-proof} give $\Prob(X_k > 0) = o(1)$ despite $\Exp[X_k] \to \infty$, forcing $\Exp[X_k^2]/(\Exp[X_k])^2 \to \infty$.
+\end{remark}
+
+% =====================================================================
+\section{Second Moment Including Unequal Matching Sizes}
+\label{sec:second-moment}
+% =====================================================================
+
+\begin{proposition}[Second moment]\label{prop:second-moment}
+Uniformly for integers $k$ in the threshold window~\eqref{eq:window}, writing $\mu_k := \Exp[M_k^*]$,
+\begin{equation}\label{eq:second-moment}
+  \Exp\bigl[(M_k^*)^2\bigr] \;\le\; (1 + o(1))\mu_k^2 + (1 + o(1))\mu_k.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Consider ordered pairs of strict configurations $(A_1, T_1, P_1)$ and $(A_2, T_2, P_2)$ with matching sizes $r_1, r_2 \le R$, $s_j := k + r_j$, and intersection size $i := |A_1 \cap A_2|$. Incompatible internal prescriptions contribute zero. All estimates below are uniform in $r_1, r_2 \le R$.
+
+\emph{Range 1: Small intersections ($i \le I_0$).}
+Let $\ell$ be the number of common matching edges. At most $\binom{i}{2}$ forbidden edges are repeated, and only the $i$ shared vertices modify the wedge count $W$ by $O(i k^2)$. Applying Proposition~\ref{prop:absence} and Lemma~\ref{lem:prescribed} to the union bounds the ratio of the joint internal probability to the product of single internal probabilities by $(1 + o(1)) p^{-\ell} \exp(a\binom{i}{2} + O(t i k^2/n)) = (1 + o(1)) p^{-\ell}$, since $a I_0^2 + t I_0 k^2/n = o(1)$. Outside $A_1 \cup A_2$, Corollary~\ref{cor:coverage}(b) bounds double strict coverage uniformly by $(1 + o(1)) e^{-2 n B_k}$, restoring both single coverage factors. Averaging $p^{-\ell}$ over independent uniform configurations (dropping the $i \le I_0$ restriction) using the probability $2^j (r_2)_j / (n)_{2j}$ that $j$ specified edges of the first matching appear in the second yields
+\begin{equation}\label{eq:p-ell-avg}
+  \Exp[p^{-\ell}] \;=\; \sum_{j=0}^{\min(r_1, r_2)} \binom{r_1}{j}(p^{-1} - 1)^j \frac{2^j (r_2)_j}{(n)_{2j}}
+  \;\le\; \exp\!\left(O\!\left(\frac{R^2}{p n^2}\right)\right) \;=\; 1 + o(1).
+\end{equation}
+Thus Range~1 contributes at most $(1 + o(1))\mu_k^2$.
+
+\emph{Range 2: Intermediate intersections ($i > I_0$ and $j := s_1 - i \ge k/100$, ordered with $r_1 \ge r_2$).}
+Use the same internal bound with $p^{-\ell} \le p^{-R}$ and drop both exterior coverage tests. The probability that two independent uniform subsets of sizes $s_1, s_2$ intersect in at least $i$ vertices is at most $(e s_1 s_2 / (ni))^i$. Hence the contribution at $i$ relative to the product of individual expectations is at most the exponential of
+\begin{equation}\label{eq:range2}
+  -i \ln\frac{n i}{e s_1 s_2} + a\binom{i}{2} + O\!\left(\frac{t i k^2}{n} + R\ln(1/p) + n B_k\right) + o(1).
+\end{equation}
+Here $t k^2/n = O(\Ld^2/d) = o(1)$, while the additive terms $R\ln(1/p) + n B_k$ are $O((1 + n/d^2)\Ld^7) = o(I_0)$ when $R > 0$ and $o(1)$ when $R = 0$.
+\begin{itemize}[nosep]
+\item If $i \ge k/\Ld^2$, then $\ln(ni/(e s_1 s_2)) \ge \Ld - O(\ln \Ld)$ while $ai/2 \le (1 - 1/100 + o(1))\Ld$ since $R = o(k)$, giving a vanishing geometric sum.
+\item If $I_0 < i < k/\Ld^2$, then $ai = O(1/\Ld)$ while $n i / (e s_1 s_2) \to \infty$ uniformly (using $I_0 \gg n\Ld^2/d^2$ when $R > 0$ and $s_1 s_2 / n = o(1)$ when $R = 0$), again giving a vanishing geometric sum.
+\end{itemize}
+Accounting for both orientations contributes $o(\mu_k^2)$.
+
+\emph{Range 3: Nearly equal sets ($j := s_1 - i < k/100$, ordered with $r_1 \ge r_2$).}
+Set $b := s_2 - i \le j$, $h := j - b = r_1 - r_2 \ge 0$, $I := A_1 \cap A_2$, $A := A_1 \setminus I$, $B := A_2 \setminus I$. When $j = 0$, the two induced matchings coincide, contributing $\mu_k$ identically. For $j \ge 1$, fix the first configuration and bound the sum of joint probabilities divided by its single probability.
+
+Let $l$ count old matching edges meeting $A$. The old matching edges inside $I$ must remain, so exactly $l - h$ new matching edges touch $B$, forcing $h \le l \le \min(j, r_1)$. Because $G[A_1]$ equals the first matching, at most $l$ edges join $A$ to $I$. By the second strict coverage test, every vertex in $A$ needs at least two neighbours in $T_2 \subseteq I \cup B$, forcing at least $2j - l \ge j$ distinct witness edges between $A$ and $B$ (in particular $b \ge 1$). With $0^0 := 1$:
+\begin{enumerate}[label=\arabic*.,nosep]
+\item The number of choices for $A \subseteq A_1$ is at most $\binom{s_1}{j}\bigl(\frac{C r_1 j}{k l}\bigr)^l$ (pick $l$ old edges and one endpoint on each; a uniform $j$-set hits them with probability $\le (j/s_1)^l$).
+\item The number of choices for $B$ is at most $\binom{n}{b}$, and the $l - h$ new matching edges among at most $b s_2$ pairs have at most $(C j k / (l - h))^{l - h}$ choices.
+\item The additional forbidden edges number $i b + \binom{b}{2} - (l - h)$, with nonnegative change in wedge count $W$. By Proposition~\ref{prop:absence}, the absence ratio is at most $(1 + o(1)) q^{kb} e^{a j b} C^j$ (using $i \ge k - j$). The first matching's $p^{r_1}$ cancels via Lemma~\ref{lem:prescribed}, the new matching costs $(Cp)^{l-h}$, and a union bound over the $2j - l$ witness edges in $A \times B$ (disjoint from both internal lists) costs at most $\binom{jb}{2j-l}(Cp)^{2j-l} \le (C j p)^{2j-l}$.
+\item Retaining only the first strict coverage test outside $A_1 \cup A_2$, Corollary~\ref{cor:coverage}(a) bounds it conditionally on any induced graph by $(1 + o(1)) e^{-n B_k}$, cancelling the first configuration's coverage factor (no internal degree cutoff is needed for this one-sided bound).
+\end{enumerate}
+Using $\binom{s_1}{j} \le (C k/j)^j$ and $\binom{n}{b} \le (C n/j)^b e^{O(j)}$ (since $(j/b)^b \le e^{j/e}$), the total contribution for fixed $j, b, l$ is at most
+\begin{equation}\label{eq:range3-bound}
+  C^j e^{a j b} (k/j)^j (n q^k / j)^b
+  \left(\frac{r_1 j}{k l}\right)^l \left(\frac{j k p}{l - h}\right)^{l - h} (j p)^{2j - l}
+  \;=\; C^j e^{a j b} (k n q^k p^2)^b p^h \frac{r_1^l j^l}{l^l (l - h)^{l - h}}.
+\end{equation}
+Since $(j/l)^l \le e^{j/e}$, \eqref{eq:range3-bound} is bounded by
+\[
+  C_2^j \bigl[e^{ak/100} k n q^k p^2 (1 + R)\bigr]^b \bigl[p(1 + R)\bigr]^h.
+\]
+The first bracket is $O(d^{0.02 + o(1)} \Ld^3 (1 + R)/d) = o(1)$, while $p(1 + R) = o(1)$ when $R > 0$ and $h = 0$ identically when $R = 0$. Since $b + h = j$, summing over $j \ge 1$ and at most $(j+1)^2$ pairs $(b, l)$ (noting $r_2 = r_1 - h$ is determined by $r_1, j, b$) yields $o(1)$. Multiplying by the first probability and summing over both orientations contributes $o(\mu_k)$, proving~\eqref{eq:second-moment}.
+\end{proof}
+
+Notice that the entire proof of Propositions~\ref{prop:first-moment} and~\ref{prop:second-moment} holds verbatim in $G(n, p_0)$ after setting $U \equiv 0$ and dropping wedge corrections.
+
+% =====================================================================
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:dense}}{Theorem 1}: Two-Point Concentration and Poisson Window}
+\label{sec:thm1-proof}
+% =====================================================================
+
+\subsection{Two-point concentration}
+
+By Propositions~\ref{prop:first-moment}--\ref{prop:second-moment} and the Paley--Zygmund inequality, whenever $\Phi(k) \to +\infty$ in~\eqref{eq:window} we have $\Prob(\alpha \ge k) \ge \Prob(M_k^* > 0) \to 1$. Conversely, if $\Phi(k) \to -\infty$ in~\eqref{eq:window}, summing $\Exp[\Mrel_j] \sim e^{\Phi(j)}$ over integers $j \ge k$ in~\eqref{eq:window} (using $\Phi'(z) = -\Ld + O(\ln \Ld)$) and applying the raw independent-set first moment~\eqref{eq:single-indep} at the top of an enlarged window (where $F_0$ is negative by at least a constant multiple of $\Ld$, handling all larger sizes by heredity of independent sets) gives $\Prob(\alpha \ge k) \to 0$.
+
+For the unified cutoff $u := \min\{j \text{ in~\eqref{eq:window}} : \Phi(j) \le \tfrac{1}{8}\ln\Ld\}$, we have $\Phi(u-1) > \tfrac{1}{8}\ln\Ld \to +\infty$ and $\Phi(u+1) \le \tfrac{1}{8}\ln\Ld - \Ld + O(\ln\Ld) \to -\infty$. Hence $\Prob(\alpha(G_{n,d}) \in \{u-1, u\}) \to 1$. If $\Ld\,\operatorname{dist}(z_*, \mathbb{Z}) \to \infty$, then $\Phi(\lfloor z_*\rfloor) \to +\infty$ and $\Phi(\lfloor z_*\rfloor + 1) \to -\infty$, giving $\Prob(\alpha = \lfloor z_*\rfloor) \to 1$. This proves Theorem~\ref{thm:dense}(a).
+
+\subsection{Poisson critical window via isolated configurations}
+\label{sec:poisson}
+
+Assume $e^{\Phi(k)} \to \lambda \in (0, \infty)$, so $\mu_k = \Exp[M_k^*] \to \lambda$. Call two distinct trimmed strict configurations \emph{close} if their vertex sets intersect in more than $I_0$ vertices, and let $Z_k$ count occurring trimmed strict configurations that have no other occurring close configuration. Ranges~2 and~3 of Proposition~\ref{prop:second-moment} show $\Exp[M_k^* - Z_k] = o(1)$. Fix an integer $v \ge 1$ independently of $n$; we prove $\Exp[(Z_k)_v] \to \lambda^v$.
+
+\emph{Step 1: Ordered $v$-tuples with no close pair.}
+For any $v$ configurations with pairwise intersections $\le I_0$, Proposition~\ref{prop:absence} and Lemma~\ref{lem:prescribed} bound the joint internal probability by $(1 + o(1)) p^{-H}$ times the product of single internal probabilities, where $H$ counts repeated prescribed matching edges beyond their first occurrence (two-sided when compatible). Exposing the $v$ matchings sequentially, given any fixed list of $J_0 = O_v(k)$ distinct edges, the conditional mean of $p^{-\#\text{hits}}$ for a new matching of size $r \le R$ is at most
+\begin{equation}\label{eq:multi-hit}
+  \sum_{b \le r} \binom{J_0}{b}(p^{-1} - 1)^b \frac{2^b (r)_b}{(n)_{2b}}
+  \;\le\; \exp\!\left(O\!\left(\frac{J_0 R}{p n^2}\right)\right) \;=\; 1 + o(1).
+\end{equation}
+Outside the union, Corollary~\ref{cor:coverage}(b) gives the upper bound $(1 + o(1)) e^{-v n B_k}$. Thus the expected number of ordered occurring $v$-tuples with no close pair is at most $(1 + o(1))\mu_k^v$.
+
+For the matching lower bound, restrict to ordered $v$-tuples with no close pair and with no matching endpoint of one configuration lying in another configuration. These restrictions discard only $o(1)$ of uniform choices (intersection mean $O(k^2/n)$ and endpoint overlap $O_v(R k/n) = o(1)$) and ensure compatibility and $H = 0$. Conditional on all internal prescriptions, the maximum internal degree inside the union exceeds $D = \lceil\ln^2 n\rceil$ with probability $o(1)$ (by the crude $(Cp)^b$ bound and a binomial union bound with mean $O_v(kp) = O_v(\Ld)$). For each vertex inside the union outside configuration $a$, at least $k - R - O_v(I_0)$ pairs into $T_a$ remain free, so the probability of fewer than two neighbours there is $O_v(q^k(1 + kp)) = O_v(B_k)$ (using~\eqref{eq:absence-exp}, monotonicity of $W$, and the crude $Cp$ bound for a single present edge), costing $O_v(k B_k) = o(1)$ by a union bound. On the remaining induced graphs, Corollary~\ref{cor:coverage}(b) gives the matching lower bound $(1 - o(1))e^{-v n B_k}$, yielding total lower bound $(1 - o(1))\mu_k^v$.
+
+\emph{Step 2: Excluding extra close configurations.}
+We show that the expected number of pairwise non-close ordered $v$-tuples together with an additional distinct occurring configuration $A_{v+1}$ close to at least one of $A_1, \dots, A_v$ is $o(1)$. Set $\epsilon_v := \frac{1}{100(v+1)}$.
+
+\emph{Case 1:} $A_{v+1}$ intersects each $A_b$ ($1 \le b \le v$) in at most $(1 - \epsilon_v)k$ vertices. Let $w := |A_{v+1} \cap \bigcup_{b=1}^v A_b|$ and $i_b := |A_{v+1} \cap A_b|$. Then $w > I_0$, $i_b \le w$, and $\sum_{b=1}^v i_b \le w + \binom{v}{2} I_0$. Dropping coverage and using worst-case matching cost $p^{-(v+1)R}$, the contribution at $w$ relative to $\mu_k^{v+1} = O(1)$ is at most the exponential of
+\[
+  -w \ln\frac{n w}{C_v k^2} + \frac{a}{2}\sum_{b=1}^v i_b^2
+  + O_v\!\left(\frac{t(w + I_0)k^2}{n} + R\ln(1/p) + n B_k\right) + o(1).
+\]
+If $w < k/\Ld^2$, use $\sum i_b^2 \le v w^2$ as in Range~2; otherwise use $\sum i_b^2 \le (1 - \epsilon_v)k(w + \binom{v}{2}I_0)$ with $I_0 = o(k/\Ld^2)$. Both ranges yield a vanishing geometric sum.
+
+\emph{Case 2:} $A_{v+1}$ intersects a designated $A_{b_0}$ in more than $(1 - \epsilon_v)k$ vertices. Orient the close pair $\{A_{b_0}, A_{v+1}\}$ by larger size first and apply the notation of Range~3, so $1 \le j \le 2\epsilon_v k$ (since $R = o(k)$). The union of this pair meets each of the other $v - 1$ configurations in at most $I_0 + j$ vertices. Fixing the oriented pair and its witness edges as in~\eqref{eq:range3-bound}, adjoining the remaining $v - 1$ configurations compares against the pair bound times their individual strict probabilities as follows:
+\begin{itemize}[nosep]
+\item Repeated absences save at most $(v-1)\binom{I_0+j}{2} + \binom{v-1}{2}\binom{I_0}{2}$ edges, and the wedge difference is $O_v(t(j + I_0)k^2/n) = o(j) + o(1)$, adding at most $(v-1)a j^2/2 + o(j) + o(1)$ to the log bound.
+\item Applying Lemma~\ref{lem:prescribed} to the first matching plus the distinct matching edges of the other $v - 1$ sets outside all pair prescriptions, then using the crude bounds on the pair's new matching and witnesses, incurs repetition factor at most $p^{-H'}$, which averages to $1 + o(1)$ by~\eqref{eq:multi-hit}.
+\item Keeping exterior strict coverage outside the full union for the larger member of the pair and the other $v - 1$ sets gives at most $(1 + o(1))e^{-v n B_k}$: any two of these $v$ sets intersect in at most $I_0 + j$ vertices, so their joint column-failure probability is $O(B_k^2 e^{2a j + o(1)})$, and $n B_k^2 e^{2a j} \le n B_k^2 d^{0.04} = o(1)$ since $j \le 2\epsilon_v k$ and $d \ge n^{3/7+\varepsilon}$.
+\end{itemize}
+In~\eqref{eq:range3-bound}, the combined exponential factor $e^{a j b + (v-1) a j^2/2}$ is at most $\exp((v+1)\epsilon_v a k j) = d^{(0.02+o(1))j}$. Both brackets $k n q^k p^2 (1 + R)$ and (for $R > 0$) $p(1 + R)$ vanish even after multiplying by $d^{0.03}$, so summing over $j \ge 1$, the remaining $v - 1$ configurations (total $\mu_k^{v-1} = O(1)$), the first configuration ($\mu_k = O(1)$), and $2v$ choices of orientation and $b_0$ gives $o(1)$.
+
+Therefore $\Exp[(Z_k)_v] \to \lambda^v$ for every fixed $v \ge 1$, giving $Z_k \xrightarrow{d} \Pois(\lambda)$, hence $M_k^* \xrightarrow{d} \Pois(\lambda)$. Since $\Mrel_k \ge M_k^*$, $\Exp[\Mrel_k - M_k^*] = o(1)$ by Proposition~\ref{prop:first-moment}, and $\alpha \in \{k-1, k\}$ whp by part~(a), Lemma~\ref{lem:sandwich} completes the proof of Theorem~\ref{thm:dense}(b).
+
+% =====================================================================
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:shift}}{Theorem 2}: Regularity Shift and Gumbel Degree Threshold}
+\label{sec:shift-proof}
+% =====================================================================
+
+\subsection{Regularity centre displacement and small-shift accuracy}
+
+Compare $\Phi(z)$ with $\Phi_{\mathrm{bin}}(z)$ at $p_0 = d/n$. Since $p - p_0 = p/n$, the difference in $F_0$ is $O(t z^2/n) = o(U(z))$ while the differences in $n q^z$ and $D_z$ are relative $O(\Ld/n)$ on terms of order $O(U(z))$. Hence uniformly in~\eqref{eq:window},
+\[
+  \Phi(z) - \Phi_{\mathrm{bin}}(z) \;=\; -U(z)(1 + o(1)).
+\]
+Since $\Phi'(z) = -\Ld(1 + o(1))$ throughout~\eqref{eq:window}, the mean value theorem yields
+\[
+  z_* - z_{\mathrm{bin}} \;\sim\; -\frac{U(z_0)}{\Ld} \;=\; -\frac{t z_0^3}{2 n \Ld} \;\sim\; -\frac{4 p \Ld^2}{q n a^3},
+\]
+proving Theorem~\ref{thm:shift}(a). Similarly, comparing with the raw root $z_0$ using $D_{z_0} \sim p z_0^3 / (2 e^2 n)$ and $n q^{z_0} = o(D_{z_0})$ gives $z_* - z_0 \sim -\frac{p z_0^3}{2 n \Ld}(q^{-1} + e^{-2})$.
+
+For Theorem~\ref{thm:shift}(b), if $U(k)$ is bounded away from $0$, Proposition~\ref{prop:first-moment} suffices. Passing to a subsequence with $U(k) \to 0$, we have $D_k \asymp n B_k \asymp U(k) \to 0$. Conditional on an independent $k$-set, a specified outside vertex has $\le 1$ neighbour in it with probability $(1 + o(1)) B_k$ (applying~\eqref{eq:absence-exp} with all or all but one star edges forbidden and~\eqref{eq:Puv-linear} for a single prescribed edge, incurring extra wedge cost $O(t k^2/n) = o(1)$), and two specified outside vertices both fail with probability $O(B_k^2)$. Inclusion--exclusion to order two gives $r = 0$ coverage probability $1 - n B_k + O(n^2 B_k^2) = 1 - n B_k + o(U(k))$, while the internal error in~\eqref{eq:single-indep} is $O(pk^4/n^2) = o(U(k))$. The $r = 1$ term contributes $(1 + o(1)) D_k$ relative to the raw $r = 0$ mean (using~\eqref{eq:Puv-linear} for its single edge and $1 - o(1)$ coverage), and the $r \ge 2$ tail contributes $O(D_k^2) = o(U(k))$ by the upper bound in Proposition~\ref{prop:first-moment}. Taking logarithms gives $\ln\Exp_{\mathrm{reg}}[\Mall_k] = \Phi(k) + o(U(k))$, and the binomial calculation is identical with $U \equiv 0$.
+
+\subsection{Sharp local Gumbel degree threshold}
+
+Fix an integer $k$ and real $d_c$ in range with $\Phi(k; d_c) = 0$ in~\eqref{eq:window}, and let $w_d := (n-1)(1 - d_c/(n-1))/\binom{k}{2}$. Differentiating~\eqref{eq:Phi-def} with respect to $d$, the derivative of $F_0(k; d)$ is $-\binom{k}{2}/((n-1)q) = -1/w_d$ at $d_c$, while $|\partial_d U| = O(U/d)$ and $|\partial_d(n q^k + D_k)| = O((n q^k + D_k)k/n)$, all $o(1/w_d)$ since $U/d \ll k^2/n$ and $(n q^k + D_k)/k = O(\Ld^2/d) = o(1)$. Hence $\partial_d \Phi(k; d) = -(1 + o(1))/w_d$ uniformly across $|d - d_c| = O(w_d + pk + 1)$ (on which $k|d - d_c|/n = o(1)$ and $k$ stays inside an enlarged window~\eqref{eq:window}).
+
+Thus along admissible degrees $d$ with $(d - d_c)/w_d \to \xi \in \mathbb{R}$, we have $\Phi(k; d) \to -\xi$, so $e^{\Phi(k; d)} \to e^{-\xi}$, and Theorem~\ref{thm:dense}(b) yields $\Prob(\alpha(G_{n,d}) \ge k) \to 1 - \exp(-e^{-\xi})$. At distances $\gg w_d$ on either side within the local window, Theorem~\ref{thm:dense}(a) gives probabilities tending to $1$ below and $0$ above. Applying the same derivative estimate to the log difference $-U(k)$ shows that the regular degree crossing lies lower than the binomial crossing by $(1 + o(1)) U(k) w_d = (1 + o(1)) p k$. Note that $w_d \asymp d^2 / (n \Ld^2)$ drops below the integer degree spacing $1$ (or $2$ when $n$ is odd) once $d \ll \sqrt{n}\Ld$: in that range the Gumbel formula describes the limiting probability along admissible subsequences attaining a given scaled offset $\xi$, without asserting that every $\xi$ is realized. This completes the proof of Theorem~\ref{thm:shift}.
+
+% =====================================================================
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:ultradense}}{Theorem 3} (Ultra-Dense Closure: Theorem U)}
+\label{sec:ultradense}
+% =====================================================================
+
+We now give a self-contained proof of Theorem~\ref{thm:ultradense} for every sequence $1 \le \dbar = n - 1 - d = o(n)$ with $n\dbar$ even. By complementation, $\alpha(G_{n,d})$ has the law of the clique number $\omega(G_{n,\dbar})$. Recall $P = \dbar/(n-1)$, $b = \ln(1/P)$, and $\mu_s = \binom{n}{s} P^{\binom{s}{2}}$.
+
+\begin{lemma}[Present-edge subgraph probability in $G_{n,\dbar}$]\label{lem:ultradense-present}
+Suppose $\dbar \to \infty$, $\dbar = o(n)$, and let $J$ be a simple graph on $m$ vertices with $m^3 = o(\dbar)$. Assume either $m = O(1)$, or $m = O(\ln n)$ and $\dbar \ge n^{1/4}$. Then uniformly,
+\[
+  \Prob\bigl(J \subseteq G_{n,\dbar}\bigr) \;=\; (1 + o(1)) P^{|E(J)|}.
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Crude bound.} Conditioning on any set of present edges supported on at most $m + \dbar + 2$ vertices, let $uv$ be a free pair. Deleting $uv$ and an oriented edge $yz$ disjoint from those vertices and adding $uy, vz$ yields at least $n\dbar - O(\dbar^2 + m\dbar) \ge \tfrac{1}{2}n\dbar$ forward switchings and at most $\dbar^2$ inverses, so $\Prob(uv \in G_{n,\dbar} \mid \text{present}) \le 2\dbar/n \le 3P$.
+
+\emph{Conditional exchange.} Reveal the edges of $J$ sequentially. At a step where $l_v \le m$ edges have already been revealed at $v$, let $uv$ be the next edge and pick $x \notin V(J) \cup \{u\}$. Applying the exact exchange identity~\eqref{eq:exchange-id} in $G_{n,\dbar}$ with no forbidden edges gives $T_x = 0$, $T_v \le l_v \le m$, and
+\[
+  P_{uv} - P_{ux} \;=\; -\Exp\!\left[D_u\,\frac{T_v}{B - T_v}\right],
+\]
+where $B = 2(\dbar - \bfone_{vx} - C_{vx})$. Whenever $C_{vx} < \dbar/2$, we have $B - T_v \ge \dbar - 2 - m \ge \dbar/2$. Conditional on $uv$ or $ux$, the event $\{C_{vx} \ge \dbar/2\}$ requires at least $r := \lceil \dbar/2 \rceil - m$ fresh common neighbours of $v$ and $x$, which by the crude bound has probability at most $\binom{n}{r}(3P)^{2r} \le (C\dbar/n)^r = o(1/\dbar)$. Since $\Prob(D_u = 1) \le 6P$, we obtain $|P_{uv} - P_{ux}| = O(Pm/\dbar)$.
+
+All free $v \notin V(J)$ share the common value $P_{ux}$. Summing the free edge probabilities around $u$ to $\dbar - l_u$ gives $P_{ux} = P(1 + O(m/\dbar))$, hence $P_{uv} = P(1 + O(m/\dbar))$. Multiplying at most $\binom{m}{2} \le m^2/2$ factors gives relative error $O(m^3/\dbar) = o(1)$.
+\end{proof}
+
+Note that Lemma~\ref{lem:ultradense-present} avoids the $O(P)$ per-edge error of naive switching, which would fail whenever $P$ decays more slowly than $(\ln n)^{-2}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:ultradense}(a)]
+Since $\dbar \ge 1$, every realization has an edge, so $\omega(G_{n,\dbar}) \ge 2$. By the crude bound of Lemma~\ref{lem:ultradense-present}, $\Exp[\Nclq_4] = O(n^4 P^6) = O(\dbar^6/n^2) = O(n^{-1/2}) \to 0$, so $\omega \in \{2, 3\}$ whp.
+
+For $\dbar = 1$, the complement $\overline{G}_{n,d}$ is a perfect matching with no triangles, so $\omega = 2$ deterministically. For any fixed $\dbar \ge 2$, the triangle count $\Nclq_3$ converges in distribution to $\Pois((\dbar - 1)^3/6)$ by the short-cycle theorem of Bollob\'as~\cite{Bollobas1980} and Wormald~\cite{Wormald1981} (see also Wormald~\cite[Theorem~2.5]{Wormald1999}); note that relative to the baseline $\mu_3 \sim \dbar^3/6$, the exact limiting ratio for fixed $\dbar \ge 2$ is $(1 - 1/\dbar)^3$ (matching $e^{-3/\dbar}$ only as $\dbar \to \infty$, so the exchange approximation of Lemma~\ref{lem:ultradense-present} is used only for diverging $\dbar$). For $\dbar \to \infty$ with $\dbar \le n^{1/4}$, Lemma~\ref{lem:ultradense-present} gives $\Exp[\Nclq_3] \sim \dbar^3/6 \to \infty$, while pairs of triangles sharing an edge contribute $O(n^4 P^5) = O(\dbar^5/n) = o(\dbar^6)$ by the crude bound, and pairs sharing at most one vertex contribute $(1 + o(1))(\Exp[\Nclq_3])^2$ by Lemma~\ref{lem:ultradense-present}. Chebyshev's inequality gives $\Prob(\omega = 3) \to 1$. Passing to subsequences with $\dbar$ fixed or $\dbar \to \infty$ yields uniformity.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ultradense}(b)]
+Here $\dbar \ge n^{1/4}$ and $\dbar = o(n)$, so $b = \ln(1/P) \to \infty$ and $u = O(\ln n)$, whence Lemma~\ref{lem:ultradense-present} applies to any union of boundedly many $u$-cliques. Define $\Delta_j := \ln\mu_{j+1} - \ln\mu_j = \ln\frac{n - j}{j + 1} - j b$, which decreases by at least $b$ at each step.
+
+\emph{Upper bound.} Since $\ln\mu_1 = \ln n > 0$, averaging $\Delta_j$ over $0 \le j < u$ (where $\Delta_j \ge \Delta_u + (u - j)b$) gives
+\[
+  \ln\mu_u \;=\; \sum_{j=0}^{u-1} \Delta_j \;\ge\; u\Delta_u + b\binom{u+1}{2}
+  \quad\Longrightarrow\quad
+  \Delta_u \;\le\; \frac{\ln\mu_u}{u} - \frac{b(u+1)}{2}.
+\]
+Hence $\ln\mu_{u+1} = \ln\mu_u + \Delta_u \le 2\sqrt{b} - \frac{3}{2}b \to -\infty$, so $\Prob(\omega \ge u + 1) \le (1 + o(1))\mu_{u+1} \to 0$.
+
+\emph{Lower bound.} If $u \le 3$, then $\omega \ge 2 \ge u - 1$ holds deterministically. Otherwise let $s := u - 1 \ge 3$, so $\ln\mu_s > \sqrt{b}$. Because $\binom{n}{i}^{1/i}$ decreases in $i$, we have $\frac{1}{i}\ln\binom{n}{i} \ge \frac{1}{s}\ln\binom{n}{s}$ for every $1 \le i \le s$, which rearranges immediately to
+\begin{equation}\label{eq:U1}
+  \ln\mu_i \;\ge\; \frac{i}{s}\ln\mu_s + \frac{b\, i(s - i)}{2} \qquad (1 \le i \le s).
+\end{equation}
+The probability that two uniformly random $s$-subsets of $[n]$ intersect in $i$ vertices is $\binom{s}{i}\binom{n-s}{s-i}/\binom{n}{s} \le \binom{s}{i}^2/\binom{n}{i}$. Applying Lemma~\ref{lem:ultradense-present} to the union of two $s$-cliques (which has $2\binom{s}{2} - \binom{i}{2}$ edges) yields
+\[
+  \frac{\Exp[(\Nclq_s)^2]}{\mu_s^2} \;\le\; (1 + o(1))\left(1 + \sum_{i=2}^s \frac{\binom{s}{i}^2}{\mu_i}\right).
+\]
+The $i = s$ term is $1/\mu_s \le e^{-\sqrt{b}} = o(1)$. For $2 \le i \le s - 1$, set $m := \min(i, s - i) \ge 1$. Then $\binom{s}{i}^2 \le s^{2m}$ and $i(s - i) \ge ms/2$, so by~\eqref{eq:U1} each term is at most $\exp(-m(bs/4 - 2\ln s))$. Since $s \ge 3$, we have $bs/4 - 2\ln s \ge 3(b/4 - 1) \to \infty$, so the sum over $2 \le i \le s - 1$ is $o(1)$. Chebyshev's inequality gives $\Prob(\omega \ge s) \to 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ultradense}(c)]
+Since $k \ge 4$ and $\mu_k \to \lambda \in (0, \infty)$, necessarily $\dbar \ge n^{1/4}$ for all large $n$ (otherwise $\mu_k \le \mu_4 = O(n^{-1/2}) \to 0$). By~\eqref{eq:U1} and the upper-bound drop $\Delta_k \le (\ln\mu_k)/k - b(k+1)/2 \to -\infty$, we have $\mu_{k-1} \to \infty$ and $\mu_{k+1} \to 0$, so $\omega \in \{k-1, k\}$ whp by the proof of part~(b).
+
+Let $\Niso_k$ count $k$-cliques sharing no edge with any other $k$-clique. The sum over $2 \le i \le k - 1$ in part~(b) gives $\Exp[\Nclq_k - \Niso_k] = o(1)$. Fix $v \ge 1$. Ordered $v$-tuples counted by $(\Niso_k)_v$ pairwise share at most one vertex, so Lemma~\ref{lem:ultradense-present} gives $\Exp[(\Niso_k)_v] \le (1 + o(1))\mu_k^v$.
+
+For the lower bound, pairwise vertex-disjoint ordered $v$-tuples lose only $O_v(k^2/n)$ in proportion and contribute $(1 - o(1))\mu_k^v$, from which we subtract tuples admitting an extra distinct $k$-clique $A'$ sharing at least one edge with some member. Let $A'$ intersect the union of the $v$ disjoint cliques in $w$ vertices ($2 \le w \le k$), split into $i_1, \dots, i_v$ with $\sum_{a=1}^v i_a = w$ and $0 \le i_a < k$. By Lemma~\ref{lem:ultradense-present}, relative to the expected count of disjoint ordered $v$-tuples, the extra-clique contribution at $w$ is at most
+\[
+  (1 + o(1))\,\mu_k\,
+  \frac{\binom{n - vk}{k - w}}{\binom{n}{k}}
+  \sum_{\substack{\sum_{a=1}^v i_a = w\\ 0 \le i_a < k}}
+  \left(\prod_{a=1}^v \binom{k}{i_a}\right)
+  \exp\!\left(b\sum_{a=1}^v \binom{i_a}{2}\right).
+\]
+Here the binomial ratio satisfies $\binom{n - vk}{k - w}/\binom{n}{k} \le (k)_w/(n)_w \le (k/n)^w$. Maximizing the saved-edge exponent separately over admissible $(i_1, \dots, i_v)$ and then applying Vandermonde's identity once bounds the sum of multiplicities by $\binom{vk}{w}$. Since $\mu_k \le (en/k)^k e^{-b\binom{k}{2}}$ and $\mu_k \asymp 1$, we obtain $\ln(n/k) \ge b(k - 1)/2 - O(1)$. If $2 \le w \le k - 1$, convexity gives $\sum_{a=1}^v \binom{i_a}{2} \le \binom{w}{2}$, so the net $b$-exponent loss is at least $b w(k - w)/2$. If $w = k$ (impossible when $v = 1$), distinctness of $A'$ forces $i_a \le k - 1$ for every $a$, so the extremizer is $(k - 1, 1, 0, \dots)$ with $\sum_{a=1}^v \binom{i_a}{2} \le \binom{k - 1}{2}$ and net $b$-exponent loss at least $b(k - 1)$. For $w \le k/2$ the entropy $\ln\binom{vk}{w} + O(w)$ is $O_v(w\ln(ek))$ against loss at least $b w k/4$, and for $w > k/2$ it is $O_v(k)$ against loss at least $b k/4$. Summing over $2 \le w \le k$ gives $o(1)$. Hence $\Exp[(\Niso_k)_v] \to \lambda^v$ for every fixed $v \ge 1$, giving $\Niso_k \xrightarrow{d} \Pois(\lambda)$ and hence $\Nclq_k \xrightarrow{d} \Pois(\lambda)$.
+\end{proof}
+
+% =====================================================================
+\section{Seam Assembly, Truncation Repair, and Proof of \texorpdfstring{Theorem~\ref{thm:all-d}}{Theorem 4}}
+\label{sec:seam}
+% =====================================================================
+
+\subsection{Truncation repair for the intermediate regime \texorpdfstring{($n^{1/4+\varepsilon} \le d \le n^{1/2-\varepsilon}$)}{(n\^{}(1/4+eps) <= d <= n\^{}(1/2-eps))}}
+
+In the intermediate companion~\cite{Kurz2026Intermediate}, configurations $(T, P, M)$ of order $k$ and matching size $r$ ($|T| = k - r$, $|P| = 2r$) are counted by $\XBH_{k,r}$, which forbids edges inside $T$ and between $T$ and $P$, requires $M \subseteq E(G)$ and $c_w \ge 2$ outside $T \cup P$, and leaves edges inside $P \setminus M$ \emph{unrestricted}. The printed threshold definition
+\[
+  k^*_{\mathrm{printed}} \;:=\; \min\!\left\{k \in \mathbb{N} : \sum_{r=0}^k \Exp_d[\XBH_{k,r}] \le \Ln^{1/8}\right\}
+\]
+suffers from two defects:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item \emph{Degeneracy at $k = 0$:} when $k = 0$, $T = P = \varnothing$, so every vertex must have $\ge 2$ neighbours in $\varnothing$, giving $\XBH_{0,0} = 0$ and literally $k^*_{\mathrm{printed}} = 0$.
+\item \emph{Spurious large-$r$ hump:} setting $r = \theta k$ ($\theta \in (0, 1/2)$) near the true threshold $k_0 = \lfloor (2n/d)\ln d\rfloor$, the number of forbidden pairs is $F(r) = \binom{k-r}{2} + 2r(k-r)$ (rather than $\binom{k+r}{2} - r$ as in Section~\ref{sec:reps}), whose forward difference is $F(r+1) - F(r) = k - 3r - 1$ (derivative $k + \tfrac{1}{2} - 3r$) rather than $k + r$. Consequently, at $k \sim k_0$ and fixed $\theta \in (1/3, 1/2)$, the leading log-expectation is $(3\theta^2 - \theta + o(1))\,k\ln d$ (in units of $k\ln d$, not $k\ln n$, matching $\theta(3\theta - 1)(n\Ld^2/d)$), which turns \emph{strictly positive} for $\theta > 1/3$ until exterior coverage cuts it off near $\theta = 1/2$ (producing a hump of order $n\Ld^2/d \gg d\Ln$ that exceeds the configuration-model simplicity transfer factor $e^{O(d\Ln)}$). The matching slip in the proof of the window-mean lemma in~\cite{Kurz2026Intermediate} bounded the $r$-step ratio on $r_C < r \le k/2$ using $e^{ar/k}$ instead of $e^{3ar/k}$.
+\end{enumerate}
+
+\begin{proposition}[Truncation repair of~\cite{Kurz2026Intermediate}]\label{prop:S1-repair}
+Fix $\varepsilon \in (0, 1/8)$ and $n^{1/4+\varepsilon} \le d \le n^{1/2-\varepsilon}$. Set $k_0 := \lfloor (2n/d)\ln d\rfloor$ and $r_C(k) := \lfloor k / \Ln^3 \rfloor$, and redefine
+\begin{equation}\label{eq:kstar-repaired}
+  k^* \;:=\; \min\!\left\{k \in [\tfrac{1}{2}k_0,\, 2k_0] \cap \mathbb{Z} : \sum_{r=0}^{r_C(k)} \Exp_d[\XBH_{k,r}] \le \Ln^{1/8}\right\}.
+\end{equation}
+Then at $k = k^* - 1$, the window-mean lower bound $\sum_{r \in R_{\mathrm{win}}} \Exp_d[\XBH_{k,r}] \ge (1 - o(1))\Ln^{1/8}$ follows directly from the Gaussian $r$-profile on $r \le r_C(k)$ (deleting the broken $r > r_C(k)$ estimate), and the remaining upper- and lower-bound arguments of~\cite{Kurz2026Intermediate} hold without modification, yielding $\Prob(\alpha(G_{n,d}) \in \{k^* - 1, k^*\}) \to 1$.
+\end{proposition}
+
+\begin{proof}
+By~\eqref{eq:kstar-repaired}, $\sum_{r=0}^{r_C(k^*-1)} \Exp_d[\XBH_{k^*-1, r}] > \Ln^{1/8}$ directly (and $k^* \in [\tfrac{1}{2}k_0, 2k_0]$ avoids $k = 0, 1$ since at $\tfrac{1}{2}k_0$ the $r = 0$ term diverges exponentially while at $2k_0$ every $r \le r_C$ term is $o(1)$). On the retained range $r \le r_C(k)$, we have $3ar/k = O(\Ln^{-2})$ (with $a = kd/n$) and the critical mode $O(n\Ln^3/d^2)$ lies below $r_C(k)$ by a factor $O(\Ln^5/d) = o(1)$, so the Gaussian $r$-profile of~\cite{Kurz2026Intermediate} concentrates all but $e^{-c \Ln^2}$ of the truncated sum inside $R_{\mathrm{win}}$, immediately giving $\sum_{r \in R_{\mathrm{win}}} \Exp_d[\XBH_{k^*-1, r}] \ge (1 - o(1))\Ln^{1/8}$. In the upper bound of~\cite{Kurz2026Intermediate}, configurations with $r \le r_C(k')$ are bounded directly via $\sum_{r \le r_C(k')} \Exp_d[\XBH_{k^*, r}] \le \Ln^{1/8}$, while the discarded tail $r > r_C(k')$ is handled entirely through the acyclic count $\YBH_{k',r}$ (which enforces at most $2r$ edges inside $T \cup P$ and gives a summable $-\Omega(r\Ln)$ log-expectation with no hump). The second-moment analysis uses only $r_1, r_2 \in R_{\mathrm{win}} \subseteq [0, r_C]$. This verifies the truncated threshold definition~\eqref{eq:kstar-repaired} (leaving the remaining downstream arguments of~\cite{Kurz2026Intermediate} as cited in Theorem~\ref{thm:all-d}).
+\end{proof}
+
+Note that thanks to the balanced coupling parameter $\delta = d^{-1/3}$ extending Theorem~\ref{thm:dense} down to $n^{3/7+\varepsilon}$, Proposition~\ref{prop:S1-repair} is required in Theorem~\ref{thm:all-d} only across the narrow strip $n^{1/3-\varepsilon} \le d \le n^{3/7+\varepsilon}$ (overlapping~\cite{Kurz2026WallBreaker} on $[n^{1/4+\varepsilon}, n^{1/3-\varepsilon}]$ and Theorem~\ref{thm:dense} on $[n^{3/7+\varepsilon}, n^{1/2-\varepsilon}]$).
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:all-d}}{Theorem 4}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:all-d}]
+Let $d = d(n) \to \infty$ satisfy $d \le n - 2$ and $nd$ even. It suffices to show that every subsequence of $n$ admits a further subsequence along which two-point concentration holds. Passing to a subsequence, assume $d(n)/n \to c \in [0, 1]$.
+\begin{itemize}[nosep]
+\item If $c = 1$, then $1 \le \dbar = n - 1 - d = o(n)$ and Theorem~\ref{thm:ultradense} applies directly (uniformly, without needing $\eta \to 0$).
+\item If $0 < c < 1$, set $\eta := (1 - c)/2 > 0$; for large $n$, $n^{3/7+\varepsilon} \le d(n) \le (1 - \eta)n$, so Theorem~\ref{thm:dense}(a) applies.
+\item If $c = 0$, further partition into at most five subsequences according to the overlapping bands:
+  (1)~$d \le n^{1/4}$ (covered by~\cite{Kurz2026Sparse});
+  (2)~$n^{1/4} < d \le n^{0.31}$ (inside $[n^{1/5+\varepsilon}, n^{1/3-\varepsilon}]$ with $\varepsilon = 1/50$, covered by~\cite[Theorem~1]{Kurz2026WallBreaker});
+  (3)~$n^{0.31} < d \le n^{0.45}$ (inside $[n^{1/4+\varepsilon}, n^{1/2-\varepsilon}]$ with $\varepsilon = 1/40$, covered by~\cite{Kurz2026Intermediate} via Proposition~\ref{prop:S1-repair});
+  (4)~$n^{0.45} < d \le n/2$ (inside $[n^{3/7+\varepsilon}, (1-\eta)n]$ with $\varepsilon = 1/100$, $\eta = 1/2$, covered by Theorem~\ref{thm:dense}(a)).
+\end{itemize}
+Because any two regimes overlapping on a band both concentrate $\alpha(G_{n,d})$ on consecutive pairs whp (their named upper integers can differ by at most $1$ if different diverging cutoffs are used, which causes no contradiction), selecting the explicit integer $u(n,d)$ from the assigned band proves Theorem~\ref{thm:all-d}.
+\end{proof}
+
+% =====================================================================
+\section{Verification, Lean~4 Core Formalization, and Declarations}
+\label{sec:verif}
+% =====================================================================
+
+\subsection{Companion Lean~4.37.0 core formalization (\texttt{AlphaGnd})}
+
+The directory \texttt{lean/} provides a standalone Lean~4.37.0 and Mathlib formalization (\texttt{AlphaGnd}) spanning $5$ \texttt{module}-headed files and $2{,}858$ lines, with $123$ proved theorems ($45$ definitions and structures) and $85$ audited theorems checked via \texttt{\#check} and \texttt{\#print axioms} in \texttt{Audit.lean} with zero errors, zero warnings, zero \texttt{sorry}, \texttt{admit}, or \texttt{native\_decide}, and strictly standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Its three core modules cover:
+\begin{itemize}[nosep]
+\item \texttt{AlphaGnd.FirstMomentAndShift} ($597$ lines, $35$ theorems, $28$ audited): exact binomial and falling-factorial configuration-count ratio identities, forbidden-edge decomposition, threshold potential assembly $\Phi(k) = F_0(k) - U(k) - nq^k - D_k$, exact $G_{n,d}$ vs.\ $G(n, d/n)$ density and log-rate displacement, edge-order averaging identity for $J(F)$, exact two-clique union invariants and $\ln R_0$, $\ln R_1$ polynomials, regularity centre displacement $-4p\Ld^2/(qna^3)$, quantitative mean-value downward-shift bounds, local Gumbel degree-shift identity $U(k)w_d$, balanced coupling window $\gamma > 3/7$ ($\delta = d^{-1/3}$), and complete all-growing-degree seam coverage across all five regimes.
+\item \texttt{AlphaGnd.TruncationAndSecondMoment} ($1{,}085$ lines, $49$ theorems, $25$ audited): two-line truncation repair ($r \le \lfloor k/\Ln^3\rfloor$), unrestricted vs.\ strict forbidden-pair forward differences, hump-polynomial sign analysis, repaired threshold well-posedness, Range-3 overlap-ratio algebraic factorization and $(j/l)^l \le e^{j/e}$, finite probability spaces (\texttt{FinProb}) with Markov, Cauchy--Schwarz, Paley--Zygmund, and second-moment concentration bounds, the complete deterministic induced-matching sandwich (Lemma~\ref{lem:sandwich}) for all finite simple graphs, and exact one-point and two-point concentration deductions.
+\item \texttt{AlphaGnd.PoissonGumbelAndUltraDense} ($947$ lines, $39$ theorems, $32$ audited): Poisson $e^{-\lambda}$ and Gumbel $\exp(-e^{-t})$ crossing-threshold algebra, global $e^{-1}$-Lipschitz bound, intermediate-value root uniqueness, critical-window probability transfer, exact complement-graph duality ($\alpha(G) = \omega(G^c)$, complement degree and parity, $\dbar = 1 \implies \alpha = 2$), exact ultra-dense binomial power inequality $\binom{n}{i}^s \ge \binom{n}{s}^i$, Inequality~\eqref{eq:U1}, upper-bound drop $\ln\mu_{u+1} \le 2\sqrt{b} - \frac{3}{2}b$, Theorem~\ref{thm:ultradense}(c) overlap-partition convexity bound, and pure-kernel (\texttt{decide}) finite regular-graph checks ($C_5$, $K_{3,3}$, $K_6 - M$, and a relaxed witness on $C_5$).
+\end{itemize}
+This Lean library is a partial formalization: the asymptotic switching and degree-sequence enumeration estimates (Liebenau--Wormald enumeration in Section~\ref{sec:enum}, conditional exchange and present-edge error bounds in Section~\ref{sec:exchange}, exterior-coverage rejection-sampling coupling in Section~\ref{sec:coverage}, asymptotic Poisson factorial-moment convergence in Sections~\ref{sec:poisson} and~\ref{sec:ultradense}, and the cited sparse and intermediate companion estimates in Theorem~\ref{thm:all-d}) rest on the mathematical proofs in this manuscript.
+
+\subsection{Deterministic Python verification suites and declarations}
+
+Three zero-dependency Python~3 standard-library scripts in \texttt{verify/} (invoked together via \texttt{./verify\_all.sh --python-only} under \texttt{python3 -B -W error}) provide independent deterministic checks of the algebraic identities, finite-graph cumulants, asymptotic exponent tables, seam repair, and ultra-dense bounds:
+
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item \nolinkurl{verify/verify_identities_and_cumulants.py}:
+  \begin{itemize}[nosep]
+  \item Verifies the exact conditional exchange identity~\eqref{eq:exchange-id} in exact rational arithmetic (\nolinkurl{fractions.Fraction}) over every labelled $d$-regular graph for $(n, d) = (7,2)$, $(7,4)$, $(8,3)$, and $(8,4)$ ($465$, $465$, $19{,}355$, and $19{,}355$ graphs) with random forbidden and prescribed edges (including edges incident to $x$): \textbf{231 constraint sets, 0 failures}.
+  \item Verifies the order-averaging identity for $J(F)$ in~\eqref{eq:J-def} by averaging over all $E!$ edge permutations for 120 random graphs $F$ (63 containing triangles) in exact rational arithmetic: \textbf{120/120 exact matches}.
+  \item Verifies the two-clique union invariants $(E_i, W_i, Z_i, P_i)$ by brute force for all 33 pairs $(k, i)$ with $2 \le k \le 7$, $0 \le i \le k$: \textbf{33/33 matches}.
+  \item Exhaustively checks Lemma~\ref{lem:sandwich} on all $2^{15} = 32{,}768$ labelled 6-vertex graphs: \textbf{32,768/32,768 pass}.
+  \item Computes exact finite-$n$ connected absence log-cumulants at $t = 1/2$ for $n \in \{10, 13, 16, 19\}$, verifying exact pair covariances ($-pq/(n-2)$ incident, $+2pq/((n-2)(n-3))$ disjoint) and 4-point Neville $1/n$-extrapolation against~\eqref{eq:absence-exp} (wedge $-0.4993$ vs.\ $-0.5$, disjoint $+0.9887$ vs.\ $+1.0$, $P_4$ $-0.5389$ vs.\ $-0.5$, triangle $-1.4030$ vs.\ $-1.5$, and star $K_{1,3}$ $-1.2037$ vs.\ $-1.25$).
+  \end{itemize}
+\item \nolinkurl{verify/verify_exponents_and_seam.py}:
+  \begin{itemize}[nosep]
+  \item Proves in exact rational arithmetic that the coupling window $1 - 2\gamma < e < (3\gamma - 1)/2$ opens at $\gamma = 3/7$, the present-edge constraint opens at $\gamma = 2/5$, and $\delta = d^{-1/3}$ gives symmetric $(1/20, 1/20)$ margins at $\gamma = 9/20$. Confirms all 26 error exponents are strictly negative across $\gamma \in \{0.435, 0.45, 0.50, 0.55, 0.60, 0.999\}$.
+  \item Evaluates $\ln R_0$, $\ln R_1$, the centre displacement $z_* - z_{\mathrm{bin}}$ (using 60-digit \nolinkurl{decimal.Decimal} arithmetic), and $w_d$ at $n = 10^{20}$ (Table~\ref{tab:scales}).
+  \item Reproduces the unrestricted-$r$ hump in~\cite{Kurz2026Intermediate} at $r/k \in [0.411, 0.492]$ for $\Ld$ in $\{10, 15, 20, 30, 60, 120, 300\}$ and verifies that truncating at $r \le k/\Ld^3$ removes it.
+  \end{itemize}
+\item \nolinkurl{verify/verify_ultradense_theorem_u.py}:
+  \begin{itemize}[nosep]
+  \item Verifies inequality~\eqref{eq:U1}, the drop $\ln\mu_{u+1} \le 2\sqrt{b} - \tfrac{3}{2}b$, and the second-moment tail $\sum_{i=2}^s \binom{s}{i}^2/\mu_i$ across 21 grid points $(n, b)$ spanning $\ln n \in \{13.8, 27.6, 115.1, 460.5\}$: \textbf{21/21 pass}.
+  \item Verifies the negative $b$-exponent bound of Theorem~\ref{thm:ultradense}(c) across all 88 $(k, w)$ pairs ($4 \le k \le 14$, $2 \le w \le k$).
+  \item Runs a deterministic-seed pairing-model check for $\dbar \in \{1, 2, 3\}$ confirming agreement with $\exp(-(\dbar-1)^3/6)$ and zero $K_4$ occurrences.
+  \end{itemize}
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Degree $d$ ($n = 10^{20}$) & $\ln R_0$ poly. & $\ln R_1$ poly. & $z_* - z_{\mathrm{bin}}$ (60-digit) & $w_d$ \\
+\midrule
+$n^{0.45}$ & $+8.39596 \times 10^{-2}$ & $+8.39583 \times 10^{-2}$ & $-1.24640 \times 10^{5}$ & $1.5208 \times 10^{-5}$ \\
+$n^{0.50}$ & $+1.33094 \times 10^{-4}$ & $+1.32931 \times 10^{-4}$ & $-1.57431 \times 10^{3}$ & $1.2108 \times 10^{-3}$ \\
+$n^{0.60}$ & $+2.93878 \times 10^{-10}$ & $-2.13049 \times 10^{-9}$ & $-2.35119 \times 10^{-1}$ & $8.1757 \times 10^{0}$ \\
+$n^{0.75}$ & $+7.68174 \times 10^{-19}$ & $-3.91965 \times 10^{-12}$ & $-3.82182 \times 10^{-7}$ & $5.0716 \times 10^{6}$ \\
+$n/2$ & $+1.01959 \times 10^{-32}$ & $-1.41610 \times 10^{-16}$ & $-2.09238 \times 10^{-16}$ & $6.6854 \times 10^{15}$ \\
+\bottomrule
+\end{tabular}
+\caption{60-digit evaluations of the overlap polynomials~\eqref{eq:pair-ratio}, centre shift $z_* - z_{\mathrm{bin}}$, and local degree-threshold width $w_d$ at $n = 10^{20}$, reproduced by \nolinkurl{verify/verify_exponents_and_seam.py}.}
+\label{tab:scales}
+\end{table}
+
+\paragraph{Verification scope and disclosure.}
+The companion Lean~4.37.0 formalization in \texttt{lean/} mechanically checks $85$ audited theorems across the algebraic, finite-probability, truncation-repair, crossing-law, and complement-duality core using only standard axioms. The Python verification scripts in \texttt{verify/} test exact finite identities, exact rational inequalities, exponent margins, and high-precision evaluations of explicit formulas. Neither formalizes the asymptotic switching or enumeration error terms; Theorems~\ref{thm:dense}--\ref{thm:all-d} are proved on paper, with Theorem~\ref{thm:all-d} assembling Theorems~\ref{thm:dense} and~\ref{thm:ultradense} with the sparse and intermediate companion preprints~\cite{Kurz2026Sparse,Kurz2026WallBreaker,Kurz2026Intermediate}. The author set the mathematical objectives and directed the research; AI systems contributed substantially to proof exploration, exposition, Lean~4 formalization, and construction of the verification scripts. Every theorem in \texttt{lean/} is checked by the Lean~4.37.0 kernel using only standard axioms; the author has not manually checked every line of every written proof in this manuscript, and the manuscript has not yet undergone external human peer review. Corrections and comments are welcome at \texttt{james.kurz@gmail.com}.
+
+\paragraph{Licensing.}
+This manuscript and its accompanying documentation are released under the Creative Commons Attribution 4.0 International (CC BY 4.0) license. The Lean~4 formalization, verification scripts, and workflow files are released under the MIT License.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt plus 0.5pt}
+
+\bibitem{BayatiGamarnikTetali2013}
+M.~Bayati, D.~Gamarnik, and P.~Tetali,
+Combinatorial approach to the interpolation method and scaling limits in sparse random graphs,
+\emph{Ann.\ Probab.} \textbf{41} (2013), no.~6, 4080--4115.
+
+\bibitem{BohmanHofstad2022}
+T.~Bohman and J.~Hofstad,
+Two-point concentration of the independence number of the random graph,
+\emph{Forum Math.\ Sigma} \textbf{12} (2024),
+\href{https://doi.org/10.1017/fms.2024.6}{doi:10.1017/fms.2024.6}
+(preprint \texttt{arXiv:2208.00117}).
+
+\bibitem{BohmanHofstad2024}
+T.~Bohman and J.~Hofstad,
+A note on two-point concentration of the independence number of $G_{n,m}$,
+preprint (2024), \texttt{arXiv:2410.05420}.
+
+\bibitem{Bollobas1980}
+B.~Bollob\'as,
+A probabilistic proof of an asymptotic formula for the number of labelled regular graphs,
+\emph{European J.\ Combin.} \textbf{1} (1980), no.~4, 311--316.
+
+\bibitem{CooperFriezeReedRiordan2002}
+C.~Cooper, A.~Frieze, B.~Reed, and O.~Riordan,
+Random regular graphs of non-constant degree: independence and chromatic number,
+\emph{Combin.\ Probab.\ Comput.} \textbf{11} (2002), no.~4, 323--341.
+
+\bibitem{DingSlySun2016}
+J.~Ding, A.~Sly, and N.~Sun,
+Maximum independent sets on random regular graphs,
+\emph{Acta Math.} \textbf{217} (2016), no.~2, 263--340.
+
+\bibitem{FriezeLuczak1992}
+A.~M.~Frieze and T.~\L{}uczak,
+On the independence and chromatic numbers of random regular graphs,
+\emph{J.\ Combin.\ Theory Ser.\ B} \textbf{54} (1992), no.~1, 123--132.
+
+\bibitem{GaoIsaevMcKay2020}
+P.~Gao, M.~Isaev, and B.~D.~McKay,
+Sandwiching random regular graphs between binomial random graphs,
+in \emph{Proc.\ 31st Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2020)}, SIAM, 2020, pp.~690--701.
+
+\bibitem{GaoIsaevMcKay2022}
+P.~Gao, M.~Isaev, and B.~D.~McKay,
+Sandwiching dense random regular graphs between binomial random graphs,
+\emph{Probab.\ Theory Related Fields} \textbf{184} (2022), no.~1--2, 115--158.
+
+\bibitem{GreenhillMcKayWang2006}
+C.~Greenhill, B.~D.~McKay, and X.~Wang,
+Asymptotic enumeration of sparse $0$--$1$ matrices with irregular row and column sums,
+\emph{J.\ Combin.\ Theory Ser.\ A} \textbf{113} (2006), no.~2, 291--324.
+
+\bibitem{KrivelevichSudakovVuWormald2001}
+M.~Krivelevich, B.~Sudakov, V.~H.~Vu, and N.~C.~Wormald,
+Random regular graphs of high degree,
+\emph{Random Structures Algorithms} \textbf{18} (2001), no.~4, 346--363.
+
+\bibitem{Kurz2026WallBreaker}
+J.~Kurz,
+Concentration, Gaussian limit laws, and non-concentration of the independence number of $G(n, m)$ and $G(n, p)$ below $m = n^{5/4}$,
+preprint (2026), \href{https://doi.org/10.5281/zenodo.25645176}{\nolinkurl{doi:10.5281/zenodo.25645176}}.
+
+\bibitem{Kurz2026Sparse}
+J.~Kurz,
+Explicit two-point concentration of the independence number of random regular graphs for every growing degree $d \to \infty$, $d \le n^{1/4}$,
+companion preprint (2026).
+
+\bibitem{Kurz2026Intermediate}
+J.~Kurz,
+Explicit two-point concentration of the independence number of random regular graphs across $n^{1/4+\varepsilon} \le d \le n^{1/2-\varepsilon}$,
+companion preprint (2026).
+
+\bibitem{LiebenauWormald2024}
+A.~Liebenau and N.~Wormald,
+Asymptotic enumeration of graphs by degree sequence, and the degree sequence of a random graph,
+\emph{J.\ Eur.\ Math.\ Soc.\ (JEMS)} \textbf{26} (2024), no.~1, 1--40,
+\href{https://doi.org/10.4171/JEMS/1355}{doi:10.4171/JEMS/1355}.
+
+\bibitem{McKayWormald1991}
+B.~D.~McKay and N.~C.~Wormald,
+Asymptotic enumeration by degree sequence of graphs with degrees $o(n^{1/2})$,
+\emph{Combinatorica} \textbf{11} (1991), no.~4, 369--382.
+
+\bibitem{Wormald1981}
+N.~C.~Wormald,
+The asymptotic distribution of short cycles in random regular graphs,
+\emph{J.\ Combin.\ Theory Ser.\ B} \textbf{31} (1981), no.~2, 168--182.
+
+\bibitem{Wormald1999}
+N.~C.~Wormald,
+Models of random regular graphs,
+in \emph{Surveys in Combinatorics, 1999} (Canterbury),
+London Math.\ Soc.\ Lecture Note Ser., vol.~267,
+Cambridge Univ.\ Press, Cambridge, 1999, pp.~239--298.
+
+\end{thebibliography}
+
+\end{document}
